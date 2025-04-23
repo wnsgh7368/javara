@@ -1,7 +1,7 @@
 ---
 name: feature issue template
 about: 이걸로 기능 추가해요
-title: "[feature또는issue또는fix(이거3개중1개)]: #숫자(지우고작성) issue제목(지우고작성)"
+title: "[feat또는issue또는fix(지우시오)]: #숫자(지우고작성,기존 몇번째인지확인 후) issue제목(지우고작성)"
 labels: ''
 assignees: ''
 
