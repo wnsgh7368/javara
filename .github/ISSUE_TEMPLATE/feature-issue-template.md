@@ -9,7 +9,7 @@ assignees: ''
 
 ----이거 지우시오--- <br>
 오른쪽 Development밑에 Create a branch for this issue or link a pull request 누르기. <br>
-<b>Branch name을</b>: <u>*feature/#이슈번호-기능설명*</u>    ------------>  Branch source꼮develop 으로!!!!!!!!!!!!!!!!!!!!!) <br>
+<b>Branch name을</b>: <u>*feature/이슈번호-기능설명*</u>    ------------>#제외 및  Branch source꼮develop 으로!!!!!!!!!!!!!!!!!!!!!) <br>
 <br>
 feature/#234-add-payment-gateway <br>
 bugfix/#102-fix-login-error <br>
