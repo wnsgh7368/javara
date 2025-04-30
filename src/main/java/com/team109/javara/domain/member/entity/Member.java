@@ -49,18 +49,18 @@ public class Member implements UserDetails {
 
 
     @Enumerated(EnumType.STRING) // ENUM 타입 매핑
-    @Column(name = "gender", columnDefinition = "ENUM('MALE','FEMALE')", nullable = true)
+    @Column(name = "gender", nullable = true)
     private Gender gender;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "role", columnDefinition = "ENUM('ADMIN', 'POLICE', 'USER')", nullable = false)
+    @Column(name = "role",nullable = false)
     private Role role;
 
     @Column(unique = true, nullable = true, length = 20)
     private String policeId;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "member_status", columnDefinition = "ENUM('ACTIVE', 'INACTIVE', 'NOT_AVAILABLE', 'TRACKING')", nullable = true)
+    @Column(name = "member_status",nullable = true)
     private MemberStatus memberStatus; //순찰상태
 
     @CreationTimestamp
