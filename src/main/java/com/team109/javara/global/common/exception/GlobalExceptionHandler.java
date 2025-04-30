@@ -28,7 +28,7 @@ public class GlobalExceptionHandler {
         ErrorCode errorCode = e.getErrorCode();
         String message = e.getDetailMessage(); // 예외 생성 시 전달된 상세 메시지 사용
         HttpStatus status = errorCode.getStatus(); // Enum에 정의된 상태 코드 사용
-        log.warn("비즈니스 로직 예외 발생 [{} - {}]: {}", errorCode.getCode(), status, message);
+        log.warn("비즈니스 로직 예외 발생 [{}]: {}", status, message);
         return BaseResponse.fail(message, status);
     }
 
