@@ -9,7 +9,9 @@ public enum MemberStatus {
     ACTIVE("Active"),
     INACTIVE("Inactive"),
     NOT_AVAILABLE("Not Available"),
-    TRACKING("Tracking");
+    TRACKING("Tracking"),
+    CITIZEN("Citizen")
+    ;
 
     private final String displayName;
 

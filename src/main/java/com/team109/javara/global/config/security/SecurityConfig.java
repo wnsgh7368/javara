@@ -49,6 +49,9 @@ public class SecurityConfig {
                         //login 관련
                         .requestMatchers("/api/auth/login", "/api/auth/signup").permitAll()
 
+                        //웹소켓
+                        .requestMatchers("/ws/**", "/ws-stomp/**").permitAll()
+
                         //test
                         .requestMatchers("/test/**").permitAll()
                         //어드민만 들어갈 수 있음

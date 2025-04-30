@@ -35,6 +35,6 @@ out/
 
 ### VS Code ###
 .vscode/
-logs\
-
 application.yml
+logs\
+*.log
