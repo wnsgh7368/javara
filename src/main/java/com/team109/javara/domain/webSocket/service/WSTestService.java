@@ -48,8 +48,6 @@ public class WSTestService {
     private MemberLocationRepository memberLocationRepository;
 
     private final SimpMessagingTemplate messagingTemplate;
-    @Autowired
-    private WebSocketService webSocketService;
 
 
     public WSTestService(SimpMessagingTemplate messagingTemplate) {
