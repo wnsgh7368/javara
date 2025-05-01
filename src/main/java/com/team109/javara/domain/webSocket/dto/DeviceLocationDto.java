@@ -1,7 +1,5 @@
-package com.team109.javara.domain.mqtt.dto;
+package com.team109.javara.domain.webSocket.dto;
 
-import com.team109.javara.domain.member.entity.enums.MemberStatus;
-import jakarta.persistence.Column;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -14,8 +12,8 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @AllArgsConstructor
 public class DeviceLocationDto {
-
-    private MemberStatus memberStatus;
+    private String edgeDeviceId;
+    //private MemberStatus memberStatus;
     private Long wantedVehicleId;
 
     //순서 위도 경도 iso6709

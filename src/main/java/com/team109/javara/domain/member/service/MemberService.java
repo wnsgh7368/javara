@@ -3,7 +3,6 @@ package com.team109.javara.domain.member.service;
 import com.team109.javara.domain.member.entity.Member;
 import com.team109.javara.domain.member.entity.enums.MemberStatus;
 import com.team109.javara.domain.member.repository.MemberRepository;
-import com.team109.javara.domain.mqtt.service.MqttService;
 import com.team109.javara.global.common.exception.ErrorCode;
 import com.team109.javara.global.common.exception.GlobalException;
 import lombok.extern.slf4j.Slf4j;
@@ -18,8 +17,6 @@ import org.springframework.util.StringUtils;
 public class MemberService {
     @Autowired
     private MemberRepository memberRepository;
-    @Autowired
-    private MqttService mqttService;
 
     @Transactional
     public void updatePoliceStatus(Long memberId, MemberStatus newStatus) {
@@ -42,8 +39,7 @@ public class MemberService {
         log.info("Update member [{}] status [{}] to [{}] in DB.", memberId, oldStatus, newStatus);
 
 
-        // 새 상태에 따른 MQTT 명령 페이로드 생성
-        mqttService.mqttUpdatePoliceStatus(member);
+
     }
 
 
@@ -67,8 +63,7 @@ public class MemberService {
         log.info("Updated member [{}] EdgeDeviceId[{}] in DB.", memberId, newEdgeDeviceId);
 
 
-        // 새 상태에 따른 MQTT 명령 페이로드 생성
-        mqttService.mqttUpdateEdgeDeviceId(member);
+
 
     }
 }

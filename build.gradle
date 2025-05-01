@@ -5,7 +5,7 @@ plugins {
 }
 
 group = 'com.team109'
-version = '0.0.1-SNAPSHOT'
+version = '0.6'
 
 java {
 	toolchain {
@@ -42,10 +42,10 @@ dependencies {
 	runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.11.5'
 	runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.11.5'
 
-	//mqtt
-	implementation "org.springframework.integration:spring-integration-mqtt:6.4.4"
-	implementation "org.eclipse.paho:org.eclipse.paho.client.mqttv3:1.2.5"
-	implementation "io.moquette:moquette-broker:0.16"
+	//websocket
+	implementation "org.springframework.boot:spring-boot-starter-websocket:3.4.4"
+	implementation 'org.springframework.security:spring-security-messaging'
+
 
 	//swagger
 	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.0'
