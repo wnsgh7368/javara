@@ -58,7 +58,7 @@ public class AuthController {
         if (userDetails != null) {
             if(authService.checkRefreshToken(userDetails.getUsername())) {
                 authService.logout(userDetails.getUsername());
-                return BaseResponse.success("로그아웃 완료");
+                return BaseResponse.success("로그아웃 완료", null);
             }
         }
         return BaseResponse.fail("로그아웃 실패: 인증 정보가 없습니다.", HttpStatus.FORBIDDEN);
