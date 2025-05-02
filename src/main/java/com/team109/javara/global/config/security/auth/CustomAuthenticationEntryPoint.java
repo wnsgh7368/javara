@@ -1,7 +1,7 @@
 package com.team109.javara.global.config.security.auth;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.team109.javara.global.common.base.BaseResponse;
+import com.team109.javara.global.common.response.BaseResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpStatus;

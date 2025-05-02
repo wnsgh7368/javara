@@ -1,7 +1,7 @@
 package com.team109.javara.domain.auth.controller;
 
 import com.team109.javara.domain.member.dto.MemberInfoResponseDto;
-import com.team109.javara.global.common.base.BaseResponse;
+import com.team109.javara.global.common.response.BaseResponse;
 import com.team109.javara.domain.auth.dto.LoginRequestDto;
 import com.team109.javara.domain.auth.dto.RefreshRequestDto;
 import com.team109.javara.domain.auth.dto.SignupRequestDto;

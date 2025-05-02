@@ -5,7 +5,7 @@ import com.team109.javara.domain.member.entity.enums.MemberStatus;
 import com.team109.javara.domain.member.repository.MemberRepository;
 import com.team109.javara.domain.member.service.MemberService;
 import com.team109.javara.domain.webSocket.service.WSTestService;
-import com.team109.javara.global.common.base.BaseResponse;
+import com.team109.javara.global.common.response.BaseResponse;
 import com.team109.javara.global.common.exception.ErrorCode;
 import com.team109.javara.global.common.exception.GlobalException;
 import io.swagger.v3.oas.annotations.Operation;

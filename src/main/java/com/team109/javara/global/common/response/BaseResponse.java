@@ -1,4 +1,4 @@
-package com.team109.javara.global.common.base;
+package com.team109.javara.global.common.response;
 
 import lombok.Getter;
 import lombok.Setter;
