@@ -57,7 +57,7 @@ jobs:
           user: ${{secrets.FTP_USERNAME}}
           password: ${{secrets.FTP_PASSWORD}}
           localDir: .
-          remoteDir: /home/t25111/v0.6src/web/backend
+          remoteDir: /home/t25111/v0.5src/web/backend
           options: '--delete' #업로드 전 remoteDir의 기존 파일 삭제
 
       # 2.3 ssh로 서버 접속 및 스프링 부트 앱 시작
@@ -70,29 +70,35 @@ jobs:
           port: 22
           script: |
             # 변수
-            APP_DIR="/home/t25111/v0.6src/web/backend"
+            APP_DIR="/home/t25111/v0.5src/web/backend"
             JAR_FILE_NAME_PATTERN="javara-*.jar"
             JAR_FILE_PATH_PATTERN="$APP_DIR/$JAR_FILE_NAME_PATTERN" 
             LOG_FILE="$APP_DIR/logs/backend.log" 
             PROFILE="prod" # application-prod
             #
-            PKILL_PATTERN="$JAR_FILE_PATH_PATTERN --spring.profiles.active=$PROFILE"
+            PKILL_PATTERN="java -jar $JAR_FILE_PATH_PATTERN --spring.profiles.active=$PROFILE"
             #
             cd $APP_DIR || exit 1 # 디렉토리 이동 실패 시  종료
+            
             echo "[t25111] 자바라 서버 종료 시도: $PKILL_PATTERN" 
             pkill -f "$PKILL_PATTERN" || true
             sleep 5
+
+            # 가장 최신 JAR 파일 찾기
+            JAR_FILE=$(ls -t $JAR_FILE_PATH_PATTERN 2>/dev/null | head -n 1)
+            
+            # JAR 파일 존재 여부 확인
             if [ -z "$JAR_FILE" ]; then
-            exit 1
+              echo "오류 $JAR_FILE_PATH_PATTERN 패턴에 맞는 JAR 파일을 찾을 수 없음"
+              exit 1
             fi
             
-            #서버 실행
-            JAR_FILE=$(ls -t $JAR_FILE_PATH_PATTERN | head -n 1)
+            echo "[t25111] 최신 JAR 파일 발견: $JAR_FILE"
             
             #로그 디렉토리 생성
             mkdir -p "$(dirname "$LOG_FILE")"
             
             #백그라운드로 시작
             nohup java -jar "$JAR_FILE" --spring.profiles.active=$PROFILE > "$LOG_FILE" 2>&1 &
-            
+            sleep 5
             echo "[t25111] server online"
