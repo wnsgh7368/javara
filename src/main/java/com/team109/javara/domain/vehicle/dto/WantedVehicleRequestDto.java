@@ -1,6 +1,8 @@
 package com.team109.javara.domain.vehicle.dto;
 
+import com.team109.javara.domain.vehicle.entity.enums.WantedVehicleStatus;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -19,5 +21,9 @@ public class WantedVehicleRequestDto {
 
     @NotBlank(message = "피해자 성함은 필수 항목입니다.")
     private String ownerName;
+
+    @NotNull(message = "enum 타입이 필요합니다.")
+    private WantedVehicleStatus wantedVehicleStatus;
+
     private String notes;
 }

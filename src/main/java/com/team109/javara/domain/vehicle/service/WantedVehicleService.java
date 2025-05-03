@@ -52,7 +52,7 @@ public class WantedVehicleService {
         wantedVehicle.setCrimeType(requestDto.getCrimeType());
         wantedVehicle.setOwnerName(requestDto.getOwnerName());
         wantedVehicle.setNotes(requestDto.getNotes());
-        wantedVehicle.setWantedVehicleStatus(WantedVehicleStatus.WANTED); // 차량 상태 추가
+        wantedVehicle.setWantedVehicleStatus(requestDto.getWantedVehicleStatus());
 
         WantedVehicle savedVehicle = wantedVehicleRepository.save(wantedVehicle);
 
