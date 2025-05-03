@@ -74,15 +74,15 @@ public class Member implements UserDetails {
     //=================================================================
 
 
-    @OneToMany(mappedBy = "memberId", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "memberId", cascade = CascadeType.ALL, orphanRemoval = true) //맘버가 탈퇴하면 위치는 다 사라짐
     private List<MemberLocation> locations = new ArrayList<>();
 
 
-    @OneToMany(mappedBy = "member", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
+    @OneToMany(mappedBy = "member", fetch = FetchType.LAZY)
     private List<Image> images = new ArrayList<>();
 
 
-    @OneToMany(mappedBy = "assignedMember", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "assignedMember", fetch = FetchType.LAZY)
     private List<Task> assignedTasks = new ArrayList<>();
 
 
@@ -90,6 +90,13 @@ public class Member implements UserDetails {
 
 
     //--- ---
+    // Member 삭제 전에 Task 는 놔둠
+    @PreRemove
+    private void preRemove() {
+        for (Task task : new ArrayList<>(assignedTasks)) {
+            task.setAssignedMember(null);
+        }
+    }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
@@ -108,6 +115,9 @@ public class Member implements UserDetails {
         return this.username;  //나중에 토큰 줄때 이걸로 이용, JWT의 Subject 저장 값에도 이거 사용함
     }
 
+    public String getReporterName(){
+        return this.id.toString() + this.name;
+    }
 
     //---나중에 계정 관련 상태를 지정 가능---
     @Override
@@ -125,6 +135,22 @@ public class Member implements UserDetails {
     @Override
     public boolean isEnabled() {
         return true;
+    }
+
+
+
+
+    public void changeRole(Role newRole) {
+        this.role = newRole;
+    }
+    public void changePassword(String newPassword) {
+        this.password = newPassword;
+    }
+    public void setMemberStatus(MemberStatus newMemberStatus){
+        this.memberStatus = newMemberStatus;
+    }
+    public void setEdgeDeviceId(String newEdgeDeviceId) {
+        this.edgeDeviceId = newEdgeDeviceId;
     }
 
 
@@ -162,19 +188,6 @@ public class Member implements UserDetails {
 //    }
 
 
-    public void changeRole(Role newRole) {
-        this.role = newRole;
-    }
-
-    public void changePassword(String newPassword) {
-        this.password = newPassword;
-    }
-    public void setMemberStatus(MemberStatus newMemberStatus){
-        this.memberStatus = newMemberStatus;
-    }
-    public void setEdgeDeviceId(String newEdgeDeviceId) {
-        this.edgeDeviceId = newEdgeDeviceId;
-    }
 
     //경찰 상태 병경???
 //    public void updateStatus(String name, Gender gender, MemberStatus status) {
