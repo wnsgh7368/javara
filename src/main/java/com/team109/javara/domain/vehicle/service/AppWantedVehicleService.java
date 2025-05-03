@@ -1,12 +1,11 @@
 package com.team109.javara.domain.vehicle.service;
 
-import com.team109.javara.domain.member.entity.Member;
 import com.team109.javara.domain.member.entity.enums.Role;
 import com.team109.javara.domain.task.service.TaskService;
 import com.team109.javara.domain.vehicle.dto.ArrestStatusDto;
 import com.team109.javara.domain.vehicle.dto.DetectionResponseDto;
-import com.team109.javara.domain.vehicle.dto.WantedVehicleRequestDto;
-import com.team109.javara.domain.vehicle.dto.WantedVehicleResponseDto;
+import com.team109.javara.domain.vehicle.dto.AppWantedVehicleRequestDto;
+import com.team109.javara.domain.vehicle.dto.AppWantedVehicleResponseDto;
 import com.team109.javara.domain.vehicle.entity.WantedVehicle;
 import com.team109.javara.domain.vehicle.entity.enums.WantedVehicleStatus;
 import com.team109.javara.domain.vehicle.repository.WantedVehicleRepository;
@@ -23,28 +22,28 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
-public class WantedVehicleService {
+public class AppWantedVehicleService {
     //TODO: 임무에 memberId 등록해야함!!!!!!!!!
 
     private final WantedVehicleRepository wantedVehicleRepository;
     private final TaskService taskService;
 
-    public List<WantedVehicleResponseDto> getAllWantedVehicles() {
+    public List<AppWantedVehicleResponseDto> getAllWantedVehicles() {
         List<WantedVehicle> wantedVehicles = wantedVehicleRepository.findAllByOrderByCreatedAtDesc();
         return wantedVehicles.stream()
-                .map(WantedVehicleResponseDto::fromEntity)
+                .map(AppWantedVehicleResponseDto::fromEntity)
                 .collect(Collectors.toList());
     }
 
-    public WantedVehicleResponseDto getWantedVehicle(String wantedVehicleNumber) {
+    public AppWantedVehicleResponseDto getWantedVehicle(String wantedVehicleNumber) {
         WantedVehicle wantedVehicle = wantedVehicleRepository.findByWantedVehicleNumber(wantedVehicleNumber)
                 .orElseThrow(() -> new GlobalException(ErrorCode.VEHICLE_NOT_FOUND));
 
-        return WantedVehicleResponseDto.fromEntity(wantedVehicle);
+        return AppWantedVehicleResponseDto.fromEntity(wantedVehicle);
     }
 
     @Transactional
-    public WantedVehicleResponseDto registerWantedVehicle(WantedVehicleRequestDto requestDto) {
+    public AppWantedVehicleResponseDto registerWantedVehicle(AppWantedVehicleRequestDto requestDto) {
         WantedVehicle wantedVehicle = new WantedVehicle();
 
         wantedVehicle.setWantedVehicleNumber(requestDto.getWantedVehicleNumber());
@@ -59,7 +58,7 @@ public class WantedVehicleService {
         // 새로운 임무 생성
         taskService.createTask(savedVehicle);
 
-        return WantedVehicleResponseDto.fromEntity(savedVehicle);
+        return AppWantedVehicleResponseDto.fromEntity(savedVehicle);
     }
 
     @Transactional

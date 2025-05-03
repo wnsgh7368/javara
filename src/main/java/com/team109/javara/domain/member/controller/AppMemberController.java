@@ -4,7 +4,6 @@ import com.team109.javara.domain.member.dto.MemberUpdatePasswordDto;
 import com.team109.javara.domain.member.entity.Member;
 import com.team109.javara.domain.member.repository.MemberRepository;
 import com.team109.javara.domain.member.service.MemberService;
-import com.team109.javara.domain.webSocket.service.WebSocketService;
 import com.team109.javara.global.common.exception.ErrorCode;
 import com.team109.javara.global.common.exception.GlobalException;
 import com.team109.javara.global.common.response.BaseResponse;
@@ -20,8 +19,8 @@ import org.springframework.web.bind.annotation.*;
 @Slf4j
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/members")
-public class MemberController {
+@RequestMapping("/api/app/members")
+public class AppMemberController {
     private final MemberRepository memberRepository;
     private final PasswordEncoder passwordEncoder;
     private final MemberService memberService;

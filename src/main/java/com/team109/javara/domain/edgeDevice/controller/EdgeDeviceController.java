@@ -29,7 +29,7 @@ public class EdgeDeviceController {
 
     //TODO: 일반인 on off, 경찰 on off
     @Operation(summary = "경찰 순찰모드", description = "경찰 순찰모드입니다.")
-    @GetMapping(value = "police/{status}")
+    @GetMapping(value = "/app/police/{status}")
     public BaseResponse<MemberStatus> patrolMode(@PathVariable String status, @AuthenticationPrincipal UserDetails userDetails) {
         //로그인 정보로  member 가져옴
         Member member = memberService.getCurrentMemberPolice(userDetails);
@@ -51,7 +51,7 @@ public class EdgeDeviceController {
     }
 
     @Operation(summary = "일반 시민 주행모드", description = "일반 시민 주행모드입니다.")
-    @GetMapping(value = "citizen/{status}")
+    @GetMapping(value = "/app/citizen/{status}")
     public BaseResponse<MemberStatus> driveMode(@PathVariable String status, @AuthenticationPrincipal UserDetails userDetails) {
         //로그인 정보로  member 가져옴
         Member member = memberService.getCurrentMember(userDetails);
@@ -69,7 +69,7 @@ public class EdgeDeviceController {
             throw new GlobalException(ErrorCode.DEVICE_NOT_FOUND);
         }
 
-        return BaseResponse.success("주행모드 변경을 성공했습니다", memberStatus);
+        return BaseResponse.success("주행모드 변경을 성공했습니다.", memberStatus);
     }
 
 }

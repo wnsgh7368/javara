@@ -8,7 +8,7 @@ import lombok.Setter;
 
 @Getter
 @Setter
-public class WantedVehicleRequestDto {
+public class AppWantedVehicleRequestDto {
 
     @NotBlank(message = "수배차량 번호는 필수 항목입니다.")
     private String wantedVehicleNumber;

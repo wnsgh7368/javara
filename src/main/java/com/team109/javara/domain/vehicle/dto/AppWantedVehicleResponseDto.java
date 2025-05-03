@@ -14,7 +14,7 @@ import java.util.stream.Collectors;
 
 @Getter
 @Builder
-public class WantedVehicleResponseDto {
+public class AppWantedVehicleResponseDto {
     private Long wantedVehicleId;
     private String wantedVehicleNumber;
     private String caseNumber;
@@ -30,8 +30,8 @@ public class WantedVehicleResponseDto {
 
 
     // Entity -> DTO 변환 메서드
-    public static WantedVehicleResponseDto fromEntity(WantedVehicle wantedVehicle) {
-        return WantedVehicleResponseDto.builder()
+    public static AppWantedVehicleResponseDto fromEntity(WantedVehicle wantedVehicle) {
+        return AppWantedVehicleResponseDto.builder()
                 .wantedVehicleId(wantedVehicle.getWantedVehicleId())
                 .wantedVehicleNumber(wantedVehicle.getWantedVehicleNumber())
                 .caseNumber(wantedVehicle.getCaseNumber())
