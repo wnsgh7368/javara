@@ -21,6 +21,7 @@ public enum ErrorCode {
     DUPLICATE_USERNAME(HttpStatus.CONFLICT,  "이미 사용 중인 아이디입니다."),
     INVALID_INPUT_VALUE(HttpStatus.BAD_REQUEST,  "입력 값이 올바르지 않습니다."),
     WANTED_VEHICLE_NOT_FOUND(HttpStatus.NOT_FOUND,  "해당 수배차량이 없습니다."),
+    DUPLICATE_CASE_NUMBER(HttpStatus.CONFLICT, "이미 존재하는 사건 번호입니다."),
 
 
     // 서버 내부 오류 (500 Internal Server Error)

@@ -36,7 +36,7 @@ public class AdminMemberServiceImpl implements AdminMemberService {
         return MemberInfoResponseDto.fromEntity(memberRepository.save(member));
     }
 
-    //Read All
+    // Read All
     @Override
     public List<MemberInfoResponseDto> getAllMembers() {
         return memberRepository.findAll().stream()
@@ -44,7 +44,7 @@ public class AdminMemberServiceImpl implements AdminMemberService {
                 .collect(Collectors.toList());
     }
 
-    //Read by ID
+    // Read by ID
     @Override
     public MemberInfoResponseDto getMemberById(Long memberId) {
         Member member = memberRepository.findById(memberId)
@@ -52,7 +52,7 @@ public class AdminMemberServiceImpl implements AdminMemberService {
         return MemberInfoResponseDto.fromEntity(member);
     }
 
-    //Update
+    // Update
     @Override
     public MemberInfoResponseDto updateMember(Long memberId, MemberRequestDto requestDto) {
         Member member = memberRepository.findById(memberId)
