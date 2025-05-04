@@ -20,4 +20,6 @@ public interface WantedVehicleRepository extends JpaRepository<WantedVehicle, Lo
     //일반 사용자 경우
     List<WantedVehicle> findByLocations_ReporterName(String reporterName);
 
+    boolean existsByCaseNumberAndWantedVehicleIdNot(String caseNumber, Long wantedVehicleId);
+
 }

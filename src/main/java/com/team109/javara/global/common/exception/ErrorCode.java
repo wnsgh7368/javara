@@ -15,7 +15,6 @@ public enum ErrorCode {
     AUTHENTICATION_FAILED(HttpStatus.UNAUTHORIZED,  "인증에 실패했습니다."),
     AUTHORIZATION_FAILED(HttpStatus.FORBIDDEN, "접근 권한이 없습니다."),
 
-
     // 사용자/리소스 관련 (404 Not Found, 409 Conflict, 400 Bad Request)
     MEMBER_NOT_FOUND(HttpStatus.NOT_FOUND,  "해당 사용자를 찾을 수 없습니다."),
     RESOURCE_NOT_FOUND(HttpStatus.NOT_FOUND,  "요청한 리소스를 찾을 수 없습니다."),
@@ -28,6 +27,7 @@ public enum ErrorCode {
     EDGE_DEVICE_ID_SAME(HttpStatus.BAD_REQUEST, "엣지디바이스id가 같습니다."),
     //엣지디바이스 관련
     DEVICE_NOT_FOUND(HttpStatus.NOT_FOUND,  "엣지디바이스가 없습니다."),
+    DUPLICATE_CASE_NUMBER(HttpStatus.CONFLICT, "이미 존재하는 사건 번호입니다."),
 
     //수배차량 관련
     VEHICLE_NOT_FOUND(HttpStatus.NOT_FOUND, "해당 수배차량이 없습니다."),
