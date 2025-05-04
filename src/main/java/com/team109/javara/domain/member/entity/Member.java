@@ -15,6 +15,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -62,6 +63,9 @@ public class Member implements UserDetails {
     @Enumerated(EnumType.STRING)
     @Column(name = "member_status",nullable = true)
     private MemberStatus memberStatus; //순찰상태
+
+    @Column(precision = 5, scale = 2)
+    private BigDecimal penaltyPoints = BigDecimal.ZERO;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -116,7 +120,7 @@ public class Member implements UserDetails {
     }
 
     public String getReporterName(){
-        return this.id.toString() + this.name;
+        return this.id.toString() + "_" + this.name;
     }
 
     //---나중에 계정 관련 상태를 지정 가능---
