@@ -2,68 +2,168 @@ package com.team109.javara.domain.member.service;
 
 import com.team109.javara.domain.member.entity.Member;
 import com.team109.javara.domain.member.entity.enums.MemberStatus;
+import com.team109.javara.domain.member.entity.enums.Role;
 import com.team109.javara.domain.member.repository.MemberRepository;
+import com.team109.javara.domain.webSocket.dto.SessionCommand;
+import com.team109.javara.domain.webSocket.service.CommandService;
 import com.team109.javara.global.common.exception.ErrorCode;
 import com.team109.javara.global.common.exception.GlobalException;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.StringUtils;
 
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class MemberService {
-    @Autowired
-    private MemberRepository memberRepository;
+
+    private final MemberRepository memberRepository;
+    private final CommandService commandService;
+
+    //맴버 검증
+    public Member getCurrentMember(UserDetails userDetails) {
+        if (userDetails == null) {
+            throw new GlobalException(ErrorCode.AUTHENTICATION_FAILED);
+        }
+        Member member = memberRepository.findByUsername(userDetails.getUsername())
+                .orElseThrow(() -> new GlobalException(ErrorCode.MEMBER_NOT_FOUND));
+        return member;
+    }
+
+    //맴버가 경찰인지 검증
+    public Member getCurrentMemberPolice(UserDetails userDetails) {
+        if (userDetails == null) {
+            throw new GlobalException(ErrorCode.AUTHENTICATION_FAILED);
+        }
+
+        Member member = memberRepository.findByUsername(userDetails.getUsername())
+                .orElseThrow(() -> new GlobalException(ErrorCode.MEMBER_NOT_FOUND));
+
+        if (member.getRole() != Role.POLICE) {
+            throw new GlobalException(ErrorCode.AUTHORIZATION_FAILED);
+        }
+
+        return member;
+    }
+
+    public void verifyCurrentMember(UserDetails userDetails) {
+        if (userDetails == null) {
+            throw new GlobalException(ErrorCode.AUTHENTICATION_FAILED);
+        }
+    }
+
 
     @Transactional
-    public void updatePoliceStatus(Long memberId, MemberStatus newStatus) {
-        log.info("Attempting to update status for member [{}] to [{}].", memberId, newStatus);
+    public void updateMemberStatus(Member member , MemberStatus newStatus) {
+        String deviceId;
+        Long memberId = member.getId();
+        Role role = member.getRole();
+        MemberStatus oldStatus = member.getMemberStatus(); //로그 저장용
 
-        Member member = memberRepository.findById(memberId)
-                .orElseThrow(() -> new GlobalException(ErrorCode.MEMBER_NOT_FOUND, "사용자 못찾음 id: " + memberId));
+        try{
+            deviceId = member.getEdgeDeviceId();
+        } catch (NullPointerException e) {
+            throw new GlobalException(ErrorCode.DEVICE_NOT_FOUND, "디바이스id 못찾음: " + memberId);
+        }
 
-        // 상태 변경이 없으면 종료
         if (member.getMemberStatus() == newStatus) {
             log.info("Member [{}] already has status [{}]. No update needed.", memberId, newStatus);
-            return;
+            throw new GlobalException(ErrorCode.DUPLICATE_STATUS);
         }
 
-        MemberStatus oldStatus = member.getMemberStatus(); //로그 저장용
+        SessionCommand command = new SessionCommand();
+
+        if(role == Role.POLICE){
+            log.info("경찰임");
+            switch (newStatus) {
+                case ACTIVE:
+                    command.setCommand("active");
+                    break;
+                case TRACKING:
+                case NOT_AVAILABLE:
+                    command.setCommand("wanted");
+                    break;
+                case INACTIVE:
+                    command.setCommand("stop");
+                    break;
+                default:
+                    throw new GlobalException(ErrorCode.INVALID_INPUT_VALUE);
+            }
+        }else if(role == Role.USER){
+            log.info("일반인임");
+            if (newStatus == MemberStatus.CITIZEN) {
+                command.setCommand("citizen");
+            }else if (newStatus == MemberStatus.INACTIVE) {
+                command.setCommand("stop");
+            }else {
+                throw new GlobalException(ErrorCode.INVALID_INPUT_VALUE);
+            }
+        }
+
         member.setMemberStatus(newStatus);
-
-        // DB 업데이트
         memberRepository.save(member);
-        log.info("Update member [{}] status [{}] to [{}] in DB.", memberId, oldStatus, newStatus);
 
-
-
+        log.info("Update memberStatus [{}] status [{}] to [{}].", memberId, oldStatus, newStatus);
+        commandService.sendCommandToDevice(deviceId, command);
     }
 
 
     @Transactional
-    public void updateEdgeDeviceId(Long memberId, String newEdgeDeviceId) {
-        log.info("member [{}]의 엣지디바이스 id 변경 {}", memberId, newEdgeDeviceId);
+    public void updateEdgeDeviceId(Member member, String newEdgeDeviceId) {
+        Long memberId = member.getId();
+        Role role = member.getRole();
+        String oldDeviceId = member.getEdgeDeviceId();
+        MemberStatus currentStatus = member.getMemberStatus();
+        SessionCommand newCommand = new SessionCommand();
 
-        Member member = memberRepository.findById(memberId)
-                .orElseThrow(() -> new GlobalException(ErrorCode.MEMBER_NOT_FOUND, "사용자 못찾음 id: " + memberId));
-
-        // 상태 변경이 없으면 종료
+        // 1. 상태 변경이 없으면 종료
         if (member.getEdgeDeviceId() == newEdgeDeviceId) {
             log.info("Member의 [{}] edgeDeviceId 같음 [{}]. No update needed.", memberId, newEdgeDeviceId);
-            return;
+            throw new GlobalException(ErrorCode.DUPLICATE_EDGE_DEVICE_ID);
         }
 
+        // 2. 기존 디바이스에 stop 명령 전송
+        if (oldDeviceId != null) {
+            SessionCommand stopCommand = new SessionCommand();
+            stopCommand.setCommand("stop");
+            commandService.sendCommandToDevice(oldDeviceId, stopCommand);
+            log.info("Sent [stop] command to an old device {}", oldDeviceId);
+        }
 
-        // 1. DB 상태 업데이트
+        // 3. 새 디바이스에 현재 상태에 따른 명령 전송
+        if (role == Role.POLICE) {
+            switch (currentStatus) {
+                case ACTIVE:
+                    newCommand.setCommand("active");
+                    break;
+                case TRACKING:
+                case NOT_AVAILABLE:
+                    newCommand.setCommand("wanted");
+                    break;
+                default:
+                    newCommand.setCommand("stop");
+                    break;
+            }
+        } else if (role == Role.USER) {
+            if (currentStatus == MemberStatus.CITIZEN) {
+                newCommand.setCommand("citizen");
+            } else {
+                newCommand.setCommand("stop");
+            }
+        }
+
+        // 4. DB 상태 업데이트
         member.setEdgeDeviceId(newEdgeDeviceId);
         memberRepository.save(member);
-        log.info("Updated member [{}] EdgeDeviceId[{}] in DB.", memberId, newEdgeDeviceId);
+        log.info("Updated member [{}] EdgeDeviceId[{}].", memberId, newEdgeDeviceId);
 
-
-
-
+        //5. 새로운 엣지 디바이스한테 메시지 모냄
+        commandService.sendCommandToDevice(newEdgeDeviceId, newCommand);
+        log.info("Sent command to new device [{}] with status [{}]", newEdgeDeviceId, currentStatus);
     }
+
+
+
 }

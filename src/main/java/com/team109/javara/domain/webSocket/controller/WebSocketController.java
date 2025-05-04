@@ -6,7 +6,7 @@ import com.team109.javara.domain.member.repository.MemberRepository;
 import com.team109.javara.domain.webSocket.dto.DeviceLocationDto;
 import com.team109.javara.domain.webSocket.dto.SessionCommand;
 import com.team109.javara.domain.webSocket.registry.SessionRegistry;
-import com.team109.javara.domain.webSocket.service.WSTestService;
+import com.team109.javara.domain.webSocket.service.WebSocketService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,7 +23,7 @@ import java.util.Optional;
 @Slf4j
 public class WebSocketController {
 
-    private final WSTestService WSTestService;
+    private final WebSocketService WebSocketService;
 
     @Autowired
     private SessionRegistry sessionRegistry;
@@ -36,8 +36,8 @@ public class WebSocketController {
     public void receiveLocation(@Header("simpSessionId") String sessionId,
                          @Payload DeviceLocationDto dto) {
         String deviceId = sessionRegistry.getDeviceId(sessionId);
-        log.info("▶ location: sessionId={}, deviceId={}, data={}", sessionId, deviceId, dto);
-        WSTestService.processLocation(deviceId, dto);
+        log.info("location: sessionId={}, deviceId={}, data={}", sessionId, deviceId, dto);
+        WebSocketService.processLocation(deviceId, dto);
     }
 
     // 클라이언트가 /app/device/command 구독하면 이 메소드가 호출
@@ -52,13 +52,12 @@ public class WebSocketController {
 
             Optional<Member> memberOptional = memberRepository.findByEdgeDeviceId(deviceId);
             if (memberOptional.isEmpty()) {
-                log.warn("Device [{}] connected via WebSocket, but no matching member found.", deviceId);
+                log.warn("엣지디바이스: [{}] connected (WebSocket), 맴버 못찾았습니다", deviceId);
                 command.setCommand("stop");
                 return command;
             }
             MemberStatus currentStatus = memberOptional.get().getMemberStatus();
 
-            //TODO 경찰만 구현했는데 사용자도 구현해야함!!!!!!!
             switch (currentStatus) {
                 case ACTIVE:
                     command.setCommand("active");
@@ -67,6 +66,9 @@ public class WebSocketController {
                 case NOT_AVAILABLE:
                     command.setCommand("wanted");
                     break;
+                case CITIZEN:
+                    command.setCommand("citizen");
+                    break;
                 default: // INACTIVE or 일반 사용자면 일단 멈춤
                     command.setCommand("stop");
                     break;
@@ -74,7 +76,7 @@ public class WebSocketController {
 
             return command;
         } else {
-            log.warn("Cannot find deviceId for session [{}] during @SubscribeMapping to /topic/device/command. No 'start' command sent.", sessionId);
+            log.warn("session [{}] 해당하는 deviceId 못찾았습니다. @SubscribeMapping에서 /topic/device/command 경로로 command 못보냈어요.", sessionId);
             return null;
         }
     }

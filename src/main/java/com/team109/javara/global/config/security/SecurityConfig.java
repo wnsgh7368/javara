@@ -54,6 +54,7 @@ public class SecurityConfig {
 
                         //test
                         .requestMatchers("/test/**").permitAll()
+
                         //어드민만 들어갈 수 있음
                         .requestMatchers("/admin/**").hasAuthority(Role.ADMIN.getRoleName())
                         .anyRequest().authenticated()

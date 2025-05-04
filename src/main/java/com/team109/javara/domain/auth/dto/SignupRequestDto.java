@@ -24,9 +24,6 @@ public class SignupRequestDto {
     //Enum
     private Gender gender;
 
-    // 회원가입시 역할 설정 안하고 관리자가 설정하거나 policeid 있으면 생성
-    private Role role;
-
     private String policeId;
 
 }

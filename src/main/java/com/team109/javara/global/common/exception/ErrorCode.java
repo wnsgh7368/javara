@@ -21,8 +21,19 @@ public enum ErrorCode {
     DUPLICATE_USERNAME(HttpStatus.CONFLICT,  "이미 사용 중인 아이디입니다."),
     INVALID_INPUT_VALUE(HttpStatus.BAD_REQUEST,  "입력 값이 올바르지 않습니다."),
     WANTED_VEHICLE_NOT_FOUND(HttpStatus.NOT_FOUND,  "해당 수배차량이 없습니다."),
+    PASSWORD_NOT_MATCH(HttpStatus.BAD_REQUEST, "현재 비밀번호가 일치하지 않습니다."),
+    DUPLICATE_PASSWORD(HttpStatus.BAD_REQUEST, "비밀번호가 같습니다."),
+    DUPLICATE_STATUS(HttpStatus.BAD_REQUEST, "상태가 같습니다."),
+    DUPLICATE_EDGE_DEVICE_ID(HttpStatus.BAD_REQUEST, "엣지디바이스id가 같습니다."),
+    //엣지디바이스 관련
+    DEVICE_NOT_FOUND(HttpStatus.NOT_FOUND,  "엣지디바이스가 없습니다."),
+    DUPLICATE_CASE_NUMBER(HttpStatus.CONFLICT, "이미 존재하는 사건 번호입니다."),
 
+    //수배차량 관련
+    VEHICLE_NOT_FOUND(HttpStatus.NOT_FOUND, "해당 수배차량이 없습니다."),
 
+    //임무 관련
+    TASK_NOT_FOUND(HttpStatus.NOT_FOUND, "해당 임무가 없습니다."),
     // 서버 내부 오류 (500 Internal Server Error)
     INTERNAL_SERVER_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "서버 내부 오류가 발생했습니다.");
 

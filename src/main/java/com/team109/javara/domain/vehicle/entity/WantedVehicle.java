@@ -1,5 +1,6 @@
 package com.team109.javara.domain.vehicle.entity;
 
+import com.team109.javara.domain.image.entity.Image;
 import com.team109.javara.domain.task.entity.Task;
 import com.team109.javara.domain.vehicle.entity.enums.WantedVehicleStatus;
 import jakarta.persistence.*;
@@ -49,15 +50,22 @@ public class WantedVehicle {
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    @CreationTimestamp
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
+
     // --- Relationships ---
 
 
     @OneToMany(mappedBy = "wantedVehicle", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
     private List<WantedVehicleLocation> locations = new ArrayList<>();
 
-
     @OneToMany(mappedBy = "wantedVehicle", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Task> tasks = new ArrayList<>();
+
+    @OneToMany(mappedBy = "wantedVehicle", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Image> images = new ArrayList<>();
+
 
 
     public void addLocation(WantedVehicleLocation location) {
@@ -75,5 +83,16 @@ public class WantedVehicle {
     public void removeTask(Task task) {
         tasks.remove(task);
         task.setWantedVehicle(null);
+    }
+
+    // 헬퍼 메서드
+    public void addImage(Image image) {
+        images.add(image);
+        image.setWantedVehicle(this);
+    }
+
+    public void removeImage(Image image) {
+        images.remove(image);
+        image.setWantedVehicle(null);
     }
 }
