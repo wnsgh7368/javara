@@ -57,7 +57,7 @@ jobs:
           user: ${{secrets.FTP_USERNAME}}
           password: ${{secrets.FTP_PASSWORD}}
           localDir: .
-          remoteDir: /home/t25111/v0.6src/web/backend
+          remoteDir: /home/t25111/v0.7src/web/backend
           options: '--delete' #업로드 전 remoteDir의 기존 파일 삭제
 
       # 2.3 ssh로 서버 접속 및 스프링 부트 앱 시작
@@ -70,26 +70,42 @@ jobs:
           port: 22
           script: |
             # 변수
-            APP_DIR="/home/t25111/v0.6src/web/backend"
+            APP_DIR="/home/t25111/v0.7src/web/backend"
             JAR_FILE_NAME_PATTERN="javara-*.jar"
             JAR_FILE_PATH_PATTERN="$APP_DIR/$JAR_FILE_NAME_PATTERN" 
             LOG_FILE="$APP_DIR/logs/backend.log" 
             PROFILE="prod" # application-prod
             #
-            PKILL_PATTERN="java -jar $JAR_FILE_PATH_PATTERN --spring.profiles.active=$PROFILE"
+            PORT_TO_KILL=60011
             #
             cd $APP_DIR || exit 1 # 디렉토리 이동 실패 시  종료
             
-            echo "[t25111] 자바라 서버 종료 시도: $PKILL_PATTERN" 
-            pkill -f "$PKILL_PATTERN" || true
-            sleep 5
+            echo "[t25111] 자바라 서버 종료 시도. 포트 주소: $PORT_TO_KILL" 
+            # lsof 명령어로 60011 사용하는 pid 찾기
+            PID=$(lsof -t -i :$PORT_TO_KILL)
+            if [ -z "$PID" ]; then
+              echo "[t25111] 포트 $PORT_TO_KILL 사용하는 프로세스 없음"
+            else
+              echo "[t25111] 포트 $PORT_TO_KILL 사용 중인 프로세스 (PID: $PID). 종료 시도"
+              kill -15 $PID #정상 종료 시도
+              sleep 5
+              # 프로세스가 여전히 살아있는지 확인
+              if ps -p $PID > /dev/null; then
+                 echo "[t25111] 프로세스 (PID: $PID)가 종료되지 않음. 강제 종료 시도"
+                 kill -9 $PID #강제 종료
+                 sleep 2
+              else
+                 echo "[t25111] 프로세스 (PID: $PID)가 성공적으로 종료"
+              fi
+            fi
+            
 
             # 가장 최신 JAR 파일 찾기
             JAR_FILE=$(ls -t $JAR_FILE_PATH_PATTERN 2>/dev/null | head -n 1)
             
             # JAR 파일 존재 여부 확인
             if [ -z "$JAR_FILE" ]; then
-              echo "오류 $JAR_FILE_PATH_PATTERN 패턴에 맞는 JAR 파일을 찾을 수 없음"
+              echo "오류 $JAR_FILE_PATH_PATTERN JAR 파일을 찾을 수 없음"
               exit 1
             fi
             
