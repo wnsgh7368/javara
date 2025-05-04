@@ -6,7 +6,6 @@ import com.team109.javara.domain.auth.entity.RefreshToken;
 import com.team109.javara.domain.member.entity.enums.MemberStatus;
 import com.team109.javara.domain.member.entity.enums.Role;
 import com.team109.javara.domain.member.repository.MemberRepository;
-import com.team109.javara.domain.member.repository.PoliceListRepository;
 import com.team109.javara.domain.auth.repository.RefreshTokenRepository;
 import com.team109.javara.domain.auth.dto.LoginRequestDto;
 import com.team109.javara.domain.auth.dto.SignupRequestDto;
@@ -26,6 +25,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 
@@ -40,7 +40,7 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider jwtTokenProvider;
     private final RefreshTokenRepository refreshTokenRepository;
-    private final PoliceListRepository policeListRepository;
+
     // 로그인 처리
     public TokenResponseDto login(@Valid LoginRequestDto loginRequestDto) {
         log.debug("로그인 서버스 시작");
@@ -147,22 +147,26 @@ public class AuthService {
     //회원가입 처리
     @Transactional
     public MemberInfoResponseDto register(@Valid SignupRequestDto signupRequestDto) {
+        String policeId = null;
+
         // 사용자명 중복 확인
         if (memberRepository.existsByUsername(signupRequestDto.getUsername())) {
             throw new IllegalStateException("이미 사용 중인 아이디입니다.");
         }
         // 사용자명 중복 확인
-        if (memberRepository.existsByPoliceId(signupRequestDto.getPoliceId())) {
+        if (memberRepository.existsByPoliceId(signupRequestDto.getPoliceId()) && !signupRequestDto.getPoliceId().isBlank()) {
             throw new IllegalStateException("이미 사용 중인 경찰id입니다.");
         }
 
         Role memberRole = Role.USER; // 기본값
 
-        if (policeListRepository.existsByPoliceUniqueId(signupRequestDto.getPoliceId())) {
+
+        if (signupRequestDto.getPoliceId() != null && !signupRequestDto.getPoliceId().isBlank()) {
             memberRole = Role.POLICE; // 기본값
+            policeId = signupRequestDto.getPoliceId();
         }
 
-
+        //TODO: 경찰 관련 처리
         // Member 엔티티 생성
         Member newMember = Member.builder()
                 .username(signupRequestDto.getUsername())
@@ -171,7 +175,8 @@ public class AuthService {
                 .gender(signupRequestDto.getGender())
                 .role(memberRole)
                 .memberStatus(MemberStatus.INACTIVE)
-                .policeId(signupRequestDto.getPoliceId())
+                .penaltyPoints(BigDecimal.ZERO)
+                .policeId(policeId)
                 .createdAt(LocalDateTime.now())
                 .build();
 

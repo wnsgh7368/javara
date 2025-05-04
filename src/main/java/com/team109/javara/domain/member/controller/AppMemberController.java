@@ -1,5 +1,6 @@
 package com.team109.javara.domain.member.controller;
 
+import com.team109.javara.domain.member.dto.MemberPenaltyPointsDto;
 import com.team109.javara.domain.member.dto.MemberUpdatePasswordDto;
 import com.team109.javara.domain.member.entity.Member;
 import com.team109.javara.domain.member.repository.MemberRepository;
@@ -67,4 +68,14 @@ public class AppMemberController {
         memberService.updateEdgeDeviceId(member, deviceId);
         return BaseResponse.success("엣지디바이스 변경에 성공했습니다.", deviceId);
     }
+
+    @GetMapping("/penalty")
+    public BaseResponse<MemberPenaltyPointsDto> getPenaltyPoints(@AuthenticationPrincipal UserDetails userDetails) {
+        //로그인 정보로  member 가져옴
+        Member member = memberService.getCurrentMember(userDetails);
+
+        MemberPenaltyPointsDto response = memberService.getPenaltyPoints(member);
+        return BaseResponse.success("벌점 조회 성공", response);
+    }
+
 }
