@@ -50,16 +50,16 @@ public class AppWantedVehicleController {
         return BaseResponse.success("수배차량 조회 성공", vehicle);
     }
 
-    @Operation(summary = "수배차량 등록", description = "새로운 수배차량을 등록합니다.")
-    @PostMapping
-    public BaseResponse<AppWantedVehicleResponseDto> registerWantedVehicle(@Valid @RequestBody AppWantedVehicleRequestDto requestDto, @AuthenticationPrincipal UserDetails userDetails) {
-        //로그인 정보로  member 확인
-        memberService.verifyCurrentMember(userDetails);
-        //끝
-
-        AppWantedVehicleResponseDto response = appWantedVehicleService.registerWantedVehicle(requestDto);
-        return BaseResponse.success("수배차량 등록 성공", response);
-    }
+//    @Operation(summary = "수배차량 등록", description = "새로운 수배차량을 등록합니다.")
+//    @PostMapping
+//    public BaseResponse<AppWantedVehicleResponseDto> registerWantedVehicle(@Valid @RequestBody AppWantedVehicleRequestDto requestDto, @AuthenticationPrincipal UserDetails userDetails) {
+//        //로그인 정보로  member 확인
+//        memberService.verifyCurrentMember(userDetails);
+//        //끝
+//
+//        AppWantedVehicleResponseDto response = appWantedVehicleService.registerWantedVehicle(requestDto);
+//        return BaseResponse.success("수배차량 등록 성공", response);
+//    }
 
     @Operation(summary = "수배차량 검거 완료 여부 설정", description = "수배 완료 여부설정.")
     @PostMapping("/arrest")

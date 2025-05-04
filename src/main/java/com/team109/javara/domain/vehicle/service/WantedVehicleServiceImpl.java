@@ -1,5 +1,6 @@
 package com.team109.javara.domain.vehicle.service;
 
+import com.team109.javara.domain.task.service.TaskService;
 import com.team109.javara.domain.vehicle.dto.WantedVehicleRequestDto;
 import com.team109.javara.domain.vehicle.dto.WantedVehicleResponseDto;
 import com.team109.javara.domain.vehicle.entity.WantedVehicle;
@@ -9,6 +10,7 @@ import com.team109.javara.global.common.exception.ErrorCode;
 import com.team109.javara.global.common.exception.GlobalException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -18,8 +20,10 @@ import java.util.stream.Collectors;
 public class WantedVehicleServiceImpl implements WantedVehicleService {
 
     private final WantedVehicleRepository wantedVehicleRepository;
+    private final TaskService taskService;
 
     // Create
+    @Transactional
     @Override
     public WantedVehicleResponseDto createWantedVehicle(WantedVehicleRequestDto requestDto) {
         WantedVehicle wantedVehicle = new WantedVehicle();
@@ -31,6 +35,10 @@ public class WantedVehicleServiceImpl implements WantedVehicleService {
         wantedVehicle.setNotes(requestDto.getNotes());
 
         WantedVehicle saved = wantedVehicleRepository.save(wantedVehicle);
+
+        // 새로운 임무 생성
+        taskService.createTask(saved);
+
         return WantedVehicleResponseDto.fromEntity(saved);
     }
 

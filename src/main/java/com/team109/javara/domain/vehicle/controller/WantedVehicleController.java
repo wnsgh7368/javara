@@ -4,6 +4,8 @@ import com.team109.javara.domain.vehicle.dto.WantedVehicleRequestDto;
 import com.team109.javara.domain.vehicle.dto.WantedVehicleResponseDto;
 import com.team109.javara.domain.vehicle.service.WantedVehicleService;
 import com.team109.javara.global.common.response.BaseResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -16,8 +18,9 @@ public class WantedVehicleController {
 
     private final WantedVehicleService wantedVehicleService;
 
+    @Operation(summary = "Admin 수배차량 등록", description = "새로운 수배차량을 등록합니다.")
     @PostMapping
-    public BaseResponse<WantedVehicleResponseDto> createWantedVehicle(@RequestBody WantedVehicleRequestDto requestDto) {
+    public BaseResponse<WantedVehicleResponseDto> createWantedVehicle(@Valid @RequestBody WantedVehicleRequestDto requestDto) {
         WantedVehicleResponseDto response = wantedVehicleService.createWantedVehicle(requestDto);
         return BaseResponse.success("수배 차량 등록 성공", response);
     }
