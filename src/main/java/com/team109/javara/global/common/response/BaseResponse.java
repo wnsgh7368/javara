@@ -32,9 +32,9 @@ import org.springframework.http.HttpStatus;
         }
 
         // 성공 응답 메서드
-//        public static <T> BaseResponse<T> success(String message) {
-//            return new BaseResponse<>(true, message, HttpStatus.OK.value(), null);
-//        }
+        public static <T> BaseResponse<T> success(String message) {
+            return new BaseResponse<>(true, message, HttpStatus.OK.value(), null);
+        }
         public static <T> BaseResponse<T> success(String message, T data) {
             return new BaseResponse<>(true, message, HttpStatus.OK.value(), data);
         }

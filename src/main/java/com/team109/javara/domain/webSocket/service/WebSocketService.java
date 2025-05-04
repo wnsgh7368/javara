@@ -15,6 +15,7 @@ import com.team109.javara.domain.webSocket.dto.SessionCommand;
 import com.team109.javara.domain.webSocket.registry.SessionRegistry;
 import com.team109.javara.global.common.exception.ErrorCode;
 import com.team109.javara.global.common.exception.GlobalException;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.messaging.MessageHeaders;
@@ -31,7 +32,8 @@ import java.util.Optional;
 //메시지 처리 및 /sub/{deviceId} 푸시
 @Slf4j
 @Service
-public class WSTestService {
+@RequiredArgsConstructor
+public class WebSocketService {
     @Autowired
     private SessionRegistry sessionRegistry;
 
@@ -49,10 +51,8 @@ public class WSTestService {
 
     private final SimpMessagingTemplate messagingTemplate;
 
+    private final CommandService commandService;
 
-    public WSTestService(SimpMessagingTemplate messagingTemplate) {
-        this.messagingTemplate = messagingTemplate;
-    }
 
     /** 디바이스 최초 연결 시 초기 상태 푸시 */
     public void initializeMemberStatus(String deviceId) {
@@ -94,7 +94,7 @@ public class WSTestService {
             // (Make sure Role, MemberStatus enums are correctly imported/defined)
             if (memberRole == Role.USER && wantedVehicleId != null) {
                 log.info("Role is USER with wantedVehicleId. Saving to WantedVehicleLocation.");
-                saveWantedVehicleLocation(latitude, longitude, member.getName(), wantedVehicleId, memberId, deviceId);
+                saveWantedVehicleLocation(latitude, longitude, member.getReporterName(), wantedVehicleId, memberId, deviceId);
             } else if (memberRole == Role.POLICE) {
                 if ((memberStatus == MemberStatus.TRACKING || memberStatus == MemberStatus.NOT_AVAILABLE) && wantedVehicleId != null) {
                     log.info("Role is POLICE, Status is TRACKING/NOT_AVAILABLE with wantedVehicleId. Saving to WantedVehicleLocation.");
@@ -122,7 +122,41 @@ public class WSTestService {
     }
 
     }
-   // public void
+
+    private void saveWantedVehicleLocation(BigDecimal latitude, BigDecimal longitude, String reporterName, Long wantedVehicleId, Long memberId, String deviceId) {
+        WantedVehicle wantedVehicle = wantedVehicleRepository.findById(wantedVehicleId)
+                .orElseThrow(() -> {
+                    log.error("WantedVehicle not found in DB with id [{}] reported by member [{}] (Device ID: {}). Cannot save location.",
+                            wantedVehicleId, memberId, deviceId);
+                    SessionCommand stopCommand = new SessionCommand();
+                    stopCommand.setCommand("stop");
+                    commandService.sendCommandToDevice(deviceId, stopCommand);
+                    return new GlobalException(ErrorCode.WANTED_VEHICLE_NOT_FOUND, "수배 차량 정보를 찾을 수 없습니다. ID: " + wantedVehicleId);
+                });
+
+        WantedVehicleLocation wantedVehicleLocation = new WantedVehicleLocation();
+        wantedVehicleLocation.setLatitude(latitude);
+        wantedVehicleLocation.setLongitude(longitude);
+        wantedVehicleLocation.setReporterName(reporterName);
+        wantedVehicleLocation.setSightedAt(LocalDateTime.now());
+        wantedVehicleLocation.setWantedVehicle(wantedVehicle);
+
+        wantedVehicleLocationRepository.save(wantedVehicleLocation);
+        log.info("Saved WantedVehicleLocation for vehicle [{}] reported by member [{}] ({})", wantedVehicleId, memberId, deviceId);
+    }
+
+    private void saveMemberLocation(Member member, BigDecimal latitude, BigDecimal longitude, Long memberId, String deviceId) {
+        MemberLocation newLocation = new MemberLocation();
+        newLocation.setMemberId(member); // Assuming relation is mapped correctly
+        newLocation.setLatitude(latitude);
+        newLocation.setLongitude(longitude);
+
+        memberLocationRepository.save(newLocation);
+        log.info("Saved MemberLocation for member [{}] ({})", memberId, deviceId);
+    }
+
+    //TODO 아래 삭제
+////////////////////////////////////////////////////////////////////
 
     /** 멤버 상태 변경 시 내부에서 호출 */
     public void updateMemberStatus(Long memberId , MemberStatus newStatus) {
@@ -232,34 +266,6 @@ public class WSTestService {
         return headerAccessor.getMessageHeaders();
 
     }
-    private void saveWantedVehicleLocation(BigDecimal latitude, BigDecimal longitude, String reporterName, Long wantedVehicleId, Long memberId, String deviceId) {
-        WantedVehicle wantedVehicle = wantedVehicleRepository.findById(wantedVehicleId)
-                .orElseThrow(() -> {
-                    log.error("WantedVehicle not found in DB with id [{}] reported by member [{}] (Device ID: {}). Cannot save location.",
-                            wantedVehicleId, memberId, deviceId);
-                    // Consider sending an error response back to the client if possible
-                    return new GlobalException(ErrorCode.WANTED_VEHICLE_NOT_FOUND, "수배 차량 정보를 찾을 수 없습니다. ID: " + wantedVehicleId);
-                });
 
-        WantedVehicleLocation wantedVehicleLocation = new WantedVehicleLocation();
-        wantedVehicleLocation.setLatitude(latitude);
-        wantedVehicleLocation.setLongitude(longitude);
-        wantedVehicleLocation.setReporterName(reporterName);
-        wantedVehicleLocation.setSightedAt(LocalDateTime.now());
-        wantedVehicleLocation.setWantedVehicle(wantedVehicle);
-
-        wantedVehicleLocationRepository.save(wantedVehicleLocation);
-        log.info("Saved WantedVehicleLocation for vehicle [{}] reported by member [{}] ({})", wantedVehicleId, memberId, deviceId);
-    }
-
-    private void saveMemberLocation(Member member, BigDecimal latitude, BigDecimal longitude, Long memberId, String deviceId) {
-        MemberLocation newLocation = new MemberLocation();
-        newLocation.setMemberId(member); // Assuming relation is mapped correctly
-        newLocation.setLatitude(latitude);
-        newLocation.setLongitude(longitude);
-
-        memberLocationRepository.save(newLocation);
-        log.info("Saved MemberLocation for member [{}] ({})", memberId, deviceId);
-    }
 
 }

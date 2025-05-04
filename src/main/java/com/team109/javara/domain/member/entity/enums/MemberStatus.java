@@ -1,5 +1,7 @@
 package com.team109.javara.domain.member.entity.enums;
 
+import com.team109.javara.global.common.exception.ErrorCode;
+import com.team109.javara.global.common.exception.GlobalException;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
@@ -17,5 +19,13 @@ public enum MemberStatus {
 
     public String getDisplayName() {
         return displayName;
+    }
+
+    public static MemberStatus from(String value) {
+        try {
+            return MemberStatus.valueOf(value.toUpperCase());
+        } catch (IllegalArgumentException | NullPointerException e) {
+            throw new GlobalException(ErrorCode.INVALID_INPUT_VALUE, "status enum에 없음: " + value);
+        }
     }
 }

@@ -3,6 +3,7 @@ package com.team109.javara.domain.auth.service;
 import com.team109.javara.domain.member.dto.MemberInfoResponseDto;
 import com.team109.javara.domain.member.entity.Member;
 import com.team109.javara.domain.auth.entity.RefreshToken;
+import com.team109.javara.domain.member.entity.enums.MemberStatus;
 import com.team109.javara.domain.member.entity.enums.Role;
 import com.team109.javara.domain.member.repository.MemberRepository;
 import com.team109.javara.domain.member.repository.PoliceListRepository;
@@ -14,6 +15,7 @@ import com.team109.javara.domain.auth.jwt.JwtTokenInfo;
 import com.team109.javara.domain.auth.jwt.JwtTokenProvider;
 import com.team109.javara.global.common.exception.ErrorCode;
 import com.team109.javara.global.common.exception.GlobalException;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -40,9 +42,11 @@ public class AuthService {
     private final RefreshTokenRepository refreshTokenRepository;
     private final PoliceListRepository policeListRepository;
     // 로그인 처리
-    public TokenResponseDto login(LoginRequestDto loginRequestDto) {
+    public TokenResponseDto login(@Valid LoginRequestDto loginRequestDto) {
+        log.debug("로그인 서버스 시작");
+        
         try{
-
+            
             //1. 인증 객체 생성
             Authentication authentication = authenticationManager.authenticate(  //AuthenticationManager로 인증
                     new UsernamePasswordAuthenticationToken(
@@ -142,7 +146,7 @@ public class AuthService {
 
     //회원가입 처리
     @Transactional
-    public MemberInfoResponseDto register(SignupRequestDto signupRequestDto) {
+    public MemberInfoResponseDto register(@Valid SignupRequestDto signupRequestDto) {
         // 사용자명 중복 확인
         if (memberRepository.existsByUsername(signupRequestDto.getUsername())) {
             throw new IllegalStateException("이미 사용 중인 아이디입니다.");
@@ -166,6 +170,7 @@ public class AuthService {
                 .name(signupRequestDto.getName())
                 .gender(signupRequestDto.getGender())
                 .role(memberRole)
+                .memberStatus(MemberStatus.INACTIVE)
                 .policeId(signupRequestDto.getPoliceId())
                 .createdAt(LocalDateTime.now())
                 .build();
