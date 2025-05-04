@@ -1,7 +1,7 @@
 package com.team109.javara.domain.webSocket.service;
 
 import com.team109.javara.domain.member.entity.Member;
-import com.team109.javara.domain.member.entity.MemberLocation;
+import com.team109.javara.domain.member.entity.PoliceLocation;
 import com.team109.javara.domain.member.entity.enums.MemberStatus;
 import com.team109.javara.domain.member.entity.enums.Role;
 import com.team109.javara.domain.member.repository.MemberLocationRepository;
@@ -100,7 +100,7 @@ public class WebSocketService {
                     log.info("Role is POLICE, Status is TRACKING/NOT_AVAILABLE with wantedVehicleId. Saving to WantedVehicleLocation.");
                     saveWantedVehicleLocation(latitude, longitude, member.getName(), wantedVehicleId, memberId, deviceId);
                 } else if (memberStatus == MemberStatus.ACTIVE) {
-                    log.info("Role is POLICE, Status is ACTIVE. Saving to MemberLocation.");
+                    log.info("Role is POLICE, Status is ACTIVE. Saving to PoliceLocation.");
                     saveMemberLocation(member, latitude, longitude, memberId, deviceId);
                 } else {
                     log.warn("POLICE location received but conditions not met for saving. Role: {}, Status: {}, WantedVehicleId: {}, Device: {}",
@@ -146,13 +146,13 @@ public class WebSocketService {
     }
 
     private void saveMemberLocation(Member member, BigDecimal latitude, BigDecimal longitude, Long memberId, String deviceId) {
-        MemberLocation newLocation = new MemberLocation();
+        PoliceLocation newLocation = new PoliceLocation();
         newLocation.setMemberId(member); // Assuming relation is mapped correctly
         newLocation.setLatitude(latitude);
         newLocation.setLongitude(longitude);
 
         memberLocationRepository.save(newLocation);
-        log.info("Saved MemberLocation for member [{}] ({})", memberId, deviceId);
+        log.info("Saved PoliceLocation for member [{}] ({})", memberId, deviceId);
     }
 
     //TODO 아래 삭제

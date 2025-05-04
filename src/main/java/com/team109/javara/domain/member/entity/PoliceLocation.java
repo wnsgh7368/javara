@@ -11,12 +11,12 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "member_location")
+@Table
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class MemberLocation {
+public class PoliceLocation {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

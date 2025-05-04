@@ -75,7 +75,7 @@ public class Member implements UserDetails {
 
 
     @OneToMany(mappedBy = "memberId", cascade = CascadeType.ALL, orphanRemoval = true) //맘버가 탈퇴하면 위치는 다 사라짐
-    private List<MemberLocation> locations = new ArrayList<>();
+    private List<PoliceLocation> locations = new ArrayList<>();
 
 
     @OneToMany(mappedBy = "member", fetch = FetchType.LAZY)
