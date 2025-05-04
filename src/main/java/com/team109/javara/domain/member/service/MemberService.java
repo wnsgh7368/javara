@@ -70,7 +70,7 @@ public class MemberService {
 
         if (member.getMemberStatus() == newStatus) {
             log.info("Member [{}] already has status [{}]. No update needed.", memberId, newStatus);
-            throw new GlobalException(ErrorCode.STATUS_SAME);
+            throw new GlobalException(ErrorCode.DUPLICATE_STATUS);
         }
 
         SessionCommand command = new SessionCommand();
@@ -121,7 +121,7 @@ public class MemberService {
         // 1. 상태 변경이 없으면 종료
         if (member.getEdgeDeviceId() == newEdgeDeviceId) {
             log.info("Member의 [{}] edgeDeviceId 같음 [{}]. No update needed.", memberId, newEdgeDeviceId);
-            throw new GlobalException(ErrorCode.EDGE_DEVICE_ID_SAME);
+            throw new GlobalException(ErrorCode.DUPLICATE_EDGE_DEVICE_ID);
         }
 
         // 2. 기존 디바이스에 stop 명령 전송

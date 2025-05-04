@@ -43,7 +43,7 @@ public class AppMemberController {
 
         //현재비번과 바꿀비번 같은지
         if(requestDto.getCurrentPassword().equals(requestDto.getNewPassword())) {
-            throw new GlobalException(ErrorCode.PASSWROD_SAME);
+            throw new GlobalException(ErrorCode.DUPLICATE_PASSWORD);
         }
 
         String encodedNewPassword = passwordEncoder.encode(requestDto.getNewPassword());

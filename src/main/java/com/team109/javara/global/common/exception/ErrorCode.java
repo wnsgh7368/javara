@@ -22,9 +22,9 @@ public enum ErrorCode {
     INVALID_INPUT_VALUE(HttpStatus.BAD_REQUEST,  "입력 값이 올바르지 않습니다."),
     WANTED_VEHICLE_NOT_FOUND(HttpStatus.NOT_FOUND,  "해당 수배차량이 없습니다."),
     PASSWORD_NOT_MATCH(HttpStatus.BAD_REQUEST, "현재 비밀번호가 일치하지 않습니다."),
-    PASSWROD_SAME(HttpStatus.BAD_REQUEST, "비밀번호가 같습니다."),
-    STATUS_SAME(HttpStatus.BAD_REQUEST, "상태가 같습니다."),
-    EDGE_DEVICE_ID_SAME(HttpStatus.BAD_REQUEST, "엣지디바이스id가 같습니다."),
+    DUPLICATE_PASSWORD(HttpStatus.BAD_REQUEST, "비밀번호가 같습니다."),
+    DUPLICATE_STATUS(HttpStatus.BAD_REQUEST, "상태가 같습니다."),
+    DUPLICATE_EDGE_DEVICE_ID(HttpStatus.BAD_REQUEST, "엣지디바이스id가 같습니다."),
     //엣지디바이스 관련
     DEVICE_NOT_FOUND(HttpStatus.NOT_FOUND,  "엣지디바이스가 없습니다."),
     DUPLICATE_CASE_NUMBER(HttpStatus.CONFLICT, "이미 존재하는 사건 번호입니다."),
