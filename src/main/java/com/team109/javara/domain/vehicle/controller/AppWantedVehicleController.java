@@ -3,10 +3,7 @@ package com.team109.javara.domain.vehicle.controller;
 import com.team109.javara.domain.member.entity.Member;
 import com.team109.javara.domain.member.repository.MemberRepository;
 import com.team109.javara.domain.member.service.MemberService;
-import com.team109.javara.domain.vehicle.dto.ArrestStatusDto;
-import com.team109.javara.domain.vehicle.dto.DetectionResponseDto;
-import com.team109.javara.domain.vehicle.dto.AppWantedVehicleRequestDto;
-import com.team109.javara.domain.vehicle.dto.AppWantedVehicleResponseDto;
+import com.team109.javara.domain.vehicle.dto.*;
 import com.team109.javara.domain.vehicle.service.AppWantedVehicleService;
 import com.team109.javara.global.common.response.BaseResponse;
 import io.swagger.v3.oas.annotations.Operation;
@@ -76,12 +73,12 @@ public class AppWantedVehicleController {
 
     @Operation(summary = "내가 발견한 수배차량 목록 조회", description = "내가 발견한 수배차량 목록 조회합니다.")
     @GetMapping("/detections")
-    public BaseResponse<List<DetectionResponseDto>> getDetections(@AuthenticationPrincipal UserDetails userDetails) {
+    public BaseResponse<List<WantedVehicleResponseDto>> getDetections(@AuthenticationPrincipal UserDetails userDetails) {
         //로그인 정보로  member 가져옴
         Member member = memberService.getCurrentMember(userDetails);
         //끝
 
-        List<DetectionResponseDto> vehicle = appWantedVehicleService.getDetection(member.getReporterName(), member.getRole());
+        List<WantedVehicleResponseDto> vehicle = appWantedVehicleService.getDetection(member.getReporterName(), member.getRole());
         return BaseResponse.success("수배차량 조회 성공", vehicle);
     }
 }
