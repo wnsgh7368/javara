@@ -15,6 +15,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -63,6 +64,9 @@ public class Member implements UserDetails {
     @Column(name = "member_status",nullable = true)
     private MemberStatus memberStatus; //순찰상태
 
+    @Column(precision = 5, scale = 2)
+    private BigDecimal penaltyPoints = BigDecimal.ZERO;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -75,7 +79,7 @@ public class Member implements UserDetails {
 
 
     @OneToMany(mappedBy = "memberId", cascade = CascadeType.ALL, orphanRemoval = true) //맘버가 탈퇴하면 위치는 다 사라짐
-    private List<MemberLocation> locations = new ArrayList<>();
+    private List<PoliceLocation> locations = new ArrayList<>();
 
 
     @OneToMany(mappedBy = "member", fetch = FetchType.LAZY)
@@ -116,7 +120,7 @@ public class Member implements UserDetails {
     }
 
     public String getReporterName(){
-        return this.id.toString() + this.name;
+        return this.id.toString() + "_" + this.name;
     }
 
     //---나중에 계정 관련 상태를 지정 가능---
@@ -152,7 +156,7 @@ public class Member implements UserDetails {
     public void setEdgeDeviceId(String newEdgeDeviceId) {
         this.edgeDeviceId = newEdgeDeviceId;
     }
-
+    public void setAdmin(Role role){this.role = role;} //TODO 지워야함
 
     //로직 부분
     //핼퍼 매소드

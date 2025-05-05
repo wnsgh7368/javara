@@ -1,5 +1,6 @@
 package com.team109.javara.domain.member.service;
 
+import com.team109.javara.domain.member.dto.MemberPenaltyPointsDto;
 import com.team109.javara.domain.member.entity.Member;
 import com.team109.javara.domain.member.entity.enums.MemberStatus;
 import com.team109.javara.domain.member.entity.enums.Role;
@@ -109,7 +110,7 @@ public class MemberService {
         commandService.sendCommandToDevice(deviceId, command);
     }
 
-
+    //TODO: 엣지디바이스 중복 로직
     @Transactional
     public void updateEdgeDeviceId(Member member, String newEdgeDeviceId) {
         Long memberId = member.getId();
@@ -163,6 +164,14 @@ public class MemberService {
         commandService.sendCommandToDevice(newEdgeDeviceId, newCommand);
         log.info("Sent command to new device [{}] with status [{}]", newEdgeDeviceId, currentStatus);
     }
+
+
+    public MemberPenaltyPointsDto getPenaltyPoints(Member member) {
+
+        return MemberPenaltyPointsDto.fromEntity(member);
+    }
+
+
 
 
 

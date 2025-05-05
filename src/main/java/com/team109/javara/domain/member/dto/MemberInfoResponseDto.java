@@ -3,6 +3,9 @@ package com.team109.javara.domain.member.dto;
 import com.team109.javara.domain.member.entity.Member;
 import lombok.Builder;
 import lombok.Getter;
+
+import java.math.BigDecimal;
+
 @Getter
 @Builder
 public class MemberInfoResponseDto {
@@ -14,6 +17,7 @@ public class MemberInfoResponseDto {
         private String gender; // String으로 표시
         private String role; // Role Enum의 DisplayName 또는 Name 사용
         private String status;
+        private BigDecimal penaltyPoints;
         private String createdAt;
         private String edgeDeviceId;
 
@@ -30,6 +34,7 @@ public class MemberInfoResponseDto {
                     .role(member.getRole() != null ? member.getRole().getDisplayName() : null)
                     .policeId(member.getPoliceId()) // Member의 policeId 사용
                     .status(member.getMemberStatus() != null ? member.getMemberStatus().getDisplayName() : null)
+                    .penaltyPoints(member.getPenaltyPoints())
                     .createdAt(member.getCreatedAt().toString())
                     .edgeDeviceId(member.getEdgeDeviceId())
                     .build();

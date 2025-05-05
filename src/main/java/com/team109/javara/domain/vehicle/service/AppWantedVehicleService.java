@@ -2,10 +2,7 @@ package com.team109.javara.domain.vehicle.service;
 
 import com.team109.javara.domain.member.entity.enums.Role;
 import com.team109.javara.domain.task.service.TaskService;
-import com.team109.javara.domain.vehicle.dto.ArrestStatusDto;
-import com.team109.javara.domain.vehicle.dto.DetectionResponseDto;
-import com.team109.javara.domain.vehicle.dto.AppWantedVehicleRequestDto;
-import com.team109.javara.domain.vehicle.dto.AppWantedVehicleResponseDto;
+import com.team109.javara.domain.vehicle.dto.*;
 import com.team109.javara.domain.vehicle.entity.WantedVehicle;
 import com.team109.javara.domain.vehicle.entity.enums.WantedVehicleStatus;
 import com.team109.javara.domain.vehicle.repository.WantedVehicleRepository;
@@ -28,22 +25,22 @@ public class AppWantedVehicleService {
     private final WantedVehicleRepository wantedVehicleRepository;
     private final TaskService taskService;
 
-    public List<AppWantedVehicleResponseDto> getAllWantedVehicles() {
+    public List<WantedVehicleResponseDto> getAllWantedVehicles() {
         List<WantedVehicle> wantedVehicles = wantedVehicleRepository.findAllByOrderByCreatedAtDesc();
         return wantedVehicles.stream()
-                .map(AppWantedVehicleResponseDto::fromEntity)
+                .map(WantedVehicleResponseDto::fromEntity)
                 .collect(Collectors.toList());
     }
 
-    public AppWantedVehicleResponseDto getWantedVehicle(String wantedVehicleNumber) {
+    public WantedVehicleResponseDto getWantedVehicle(String wantedVehicleNumber) {
         WantedVehicle wantedVehicle = wantedVehicleRepository.findByWantedVehicleNumber(wantedVehicleNumber)
                 .orElseThrow(() -> new GlobalException(ErrorCode.VEHICLE_NOT_FOUND));
 
-        return AppWantedVehicleResponseDto.fromEntity(wantedVehicle);
+        return WantedVehicleResponseDto.fromEntity(wantedVehicle);
     }
 
     @Transactional
-    public AppWantedVehicleResponseDto registerWantedVehicle(AppWantedVehicleRequestDto requestDto) {
+    public WantedVehicleResponseDto registerWantedVehicle(AppWantedVehicleRequestDto requestDto) {
         WantedVehicle wantedVehicle = new WantedVehicle();
 
         wantedVehicle.setWantedVehicleNumber(requestDto.getWantedVehicleNumber());
@@ -58,7 +55,7 @@ public class AppWantedVehicleService {
         // 새로운 임무 생성
         taskService.createTask(savedVehicle);
 
-        return AppWantedVehicleResponseDto.fromEntity(savedVehicle);
+        return WantedVehicleResponseDto.fromEntity(savedVehicle);
     }
 
     @Transactional
@@ -75,7 +72,7 @@ public class AppWantedVehicleService {
 
     }
 
-    public List<DetectionResponseDto> getDetection(String reporterName, Role role) {
+    public List<WantedVehicleResponseDto> getDetection(String reporterName, Role role) {
         // meberid에 해당하면서 잡힌 목록 보여중
         List<WantedVehicle> vehicles;
 
@@ -85,14 +82,14 @@ public class AppWantedVehicleService {
             vehicles = wantedVehicleRepository.findByLocations_ReporterName(reporterName);
             log.debug("경찰일경우 전체 줌");
             return vehicles.stream()
-                    .map(DetectionResponseDto::fromEntityToPolice)
+                    .map(WantedVehicleResponseDto::fromEntityToPolice)
                     .collect(Collectors.toList());
         } else {
             // 일반 사용자일 경우 전체 수배 차량 조회
             vehicles = wantedVehicleRepository.findByLocations_ReporterName(reporterName);
             log.debug("사용자일경우 일부만 줌");
             return vehicles.stream()
-                    .map(DetectionResponseDto::fromEntityToUser)
+                    .map(WantedVehicleResponseDto::fromEntityToUser)
                     .collect(Collectors.toList());
         }
     }
