@@ -23,9 +23,9 @@ public class WantedVehicleResponseDto {
     private String ownerName;
     private WantedVehicleStatus wantedVehicleStatus;
     private String notes;
-    private String deviceId;
     private LocalDateTime createdAt;
-    private List<String> imageUrls;
+    private String deviceId;
+    private String imageUrl;
     //위도 경도
     private BigDecimal latitude;
     private BigDecimal longitude;
@@ -40,6 +40,27 @@ public class WantedVehicleResponseDto {
                 .wantedVehicleStatus(vehicle.getWantedVehicleStatus())
                 .notes(vehicle.getNotes())
                 .createdAt(vehicle.getCreatedAt())
+                .deviceId(vehicle.getLocations().stream()
+                        .max(Comparator.comparing(WantedVehicleLocation::getReporterName))
+                        .map(WantedVehicleLocation::getReporterName)
+                        .orElse(null))
+                .imageUrl(vehicle.getImages().stream()
+                        .max(Comparator.comparing(Image::getCreatedAt))
+                        .map(Image::getImageUrl)
+                        .orElse(null))
+                //가장 최근의 위치값
+                .latitude(
+                        vehicle.getLocations().stream()
+                                .max(Comparator.comparing(WantedVehicleLocation::getSightedAt))
+                                .map(WantedVehicleLocation::getLatitude)
+                                .orElse(null)
+                )
+                .longitude(
+                        vehicle.getLocations().stream()
+                                .max(Comparator.comparing(WantedVehicleLocation::getSightedAt))
+                                .map(WantedVehicleLocation::getLatitude)
+                                .orElse(null)
+                )
                 .build();
     }
 
@@ -52,16 +73,17 @@ public class WantedVehicleResponseDto {
                 .ownerName(wantedVehicle.getOwnerName())
                 .notes(wantedVehicle.getNotes())
                 .wantedVehicleStatus(wantedVehicle.getWantedVehicleStatus())
+                .createdAt(wantedVehicle.getCreatedAt())
                 //가장 최근의 위치값에 있는 디바이스id 줌
                 .deviceId(wantedVehicle.getLocations().stream()
                         .max(Comparator.comparing(WantedVehicleLocation::getReporterName))
                         .map(WantedVehicleLocation::getReporterName)
                         .orElse(null))
-                .createdAt(wantedVehicle.getCreatedAt())
-                .imageUrls(wantedVehicle.getImages().stream()
+                .imageUrl(wantedVehicle.getImages().stream()
+                        .max(Comparator.comparing(Image::getCreatedAt))
                         .map(Image::getImageUrl)
-                        .collect(Collectors.toList()))
-                //가장 최근의 위치값
+                        .orElse(null))
+                        //가장 최근의 위치값
                 .latitude(
                         wantedVehicle.getLocations().stream()
                                 .max(Comparator.comparing(WantedVehicleLocation::getSightedAt))
@@ -86,15 +108,16 @@ public class WantedVehicleResponseDto {
                 .ownerName(null)
                 .notes(null)
                 .wantedVehicleStatus(wantedVehicle.getWantedVehicleStatus())
+                .createdAt(wantedVehicle.getCreatedAt())
                 //가장 최근의 위치값에 있는 디바이스id
                 .deviceId(wantedVehicle.getLocations().stream()
                         .max(Comparator.comparing(WantedVehicleLocation::getReporterName))
                         .map(WantedVehicleLocation::getReporterName)
                         .orElse(null))
-                .createdAt(wantedVehicle.getCreatedAt())
-                .imageUrls(wantedVehicle.getImages().stream()
+                .imageUrl(wantedVehicle.getImages().stream()
+                        .max(Comparator.comparing(Image::getCreatedAt))
                         .map(Image::getImageUrl)
-                        .collect(Collectors.toList()))
+                        .orElse(null))
                 //가장 최근의 위치값
                 .latitude(
                         wantedVehicle.getLocations().stream()
