@@ -31,7 +31,7 @@ public class WantedVehicleServiceImpl implements WantedVehicleService {
         wantedVehicle.setCaseNumber(requestDto.getCaseNumber());
         wantedVehicle.setCrimeType(requestDto.getCrimeType());
         wantedVehicle.setOwnerName(requestDto.getOwnerName());
-        wantedVehicle.setWantedVehicleStatus(WantedVehicleStatus.WANTED);
+        wantedVehicle.setWantedVehicleStatus(requestDto.getWantedVehicleStatus());
         wantedVehicle.setNotes(requestDto.getNotes());
 
         WantedVehicle saved = wantedVehicleRepository.save(wantedVehicle);
