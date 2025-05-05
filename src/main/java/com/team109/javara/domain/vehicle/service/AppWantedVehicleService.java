@@ -25,22 +25,22 @@ public class AppWantedVehicleService {
     private final WantedVehicleRepository wantedVehicleRepository;
     private final TaskService taskService;
 
-    public List<AppWantedVehicleResponseDto> getAllWantedVehicles() {
+    public List<WantedVehicleResponseDto> getAllWantedVehicles() {
         List<WantedVehicle> wantedVehicles = wantedVehicleRepository.findAllByOrderByCreatedAtDesc();
         return wantedVehicles.stream()
-                .map(AppWantedVehicleResponseDto::fromEntity)
+                .map(WantedVehicleResponseDto::fromEntity)
                 .collect(Collectors.toList());
     }
 
-    public AppWantedVehicleResponseDto getWantedVehicle(String wantedVehicleNumber) {
+    public WantedVehicleResponseDto getWantedVehicle(String wantedVehicleNumber) {
         WantedVehicle wantedVehicle = wantedVehicleRepository.findByWantedVehicleNumber(wantedVehicleNumber)
                 .orElseThrow(() -> new GlobalException(ErrorCode.VEHICLE_NOT_FOUND));
 
-        return AppWantedVehicleResponseDto.fromEntity(wantedVehicle);
+        return WantedVehicleResponseDto.fromEntity(wantedVehicle);
     }
 
     @Transactional
-    public AppWantedVehicleResponseDto registerWantedVehicle(AppWantedVehicleRequestDto requestDto) {
+    public WantedVehicleResponseDto registerWantedVehicle(AppWantedVehicleRequestDto requestDto) {
         WantedVehicle wantedVehicle = new WantedVehicle();
 
         wantedVehicle.setWantedVehicleNumber(requestDto.getWantedVehicleNumber());
@@ -55,7 +55,7 @@ public class AppWantedVehicleService {
         // 새로운 임무 생성
         taskService.createTask(savedVehicle);
 
-        return AppWantedVehicleResponseDto.fromEntity(savedVehicle);
+        return WantedVehicleResponseDto.fromEntity(savedVehicle);
     }
 
     @Transactional
