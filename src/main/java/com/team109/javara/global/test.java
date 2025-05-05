@@ -2,6 +2,7 @@ package com.team109.javara.global;
 
 import com.team109.javara.domain.member.entity.Member;
 import com.team109.javara.domain.member.entity.enums.MemberStatus;
+import com.team109.javara.domain.member.entity.enums.Role;
 import com.team109.javara.domain.member.repository.MemberRepository;
 import com.team109.javara.domain.member.service.MemberService;
 import com.team109.javara.domain.webSocket.service.WebSocketService;
@@ -23,6 +24,15 @@ public class test {
     private final MemberService memberService;
     private final MemberRepository memberRepository;
     private final WebSocketService webSocketService;
+
+    @Operation(summary = "유저 아이디 기반으로 어드민 만들기", description = "어드민 만들기")
+    @GetMapping(value = "{username}")
+    public BaseResponse makeAdmin(@PathVariable String username) {
+        Member member = memberRepository.findByUsername(username).orElseThrow(()-> new GlobalException(ErrorCode.MEMBER_NOT_FOUND));
+                member.setAdmin(Role.ADMIN);
+                memberRepository.save(member);
+        return BaseResponse.success("유저를 어드민으로 만들기 성공");
+    }
 
     @Operation(summary = "로그인 필요한 사이트 get 요청 테스트", description = "로그인 필요한 사이트 get 요청 테스트")
     @GetMapping(value = "/test/{status}")

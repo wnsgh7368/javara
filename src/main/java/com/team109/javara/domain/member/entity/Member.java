@@ -156,7 +156,7 @@ public class Member implements UserDetails {
     public void setEdgeDeviceId(String newEdgeDeviceId) {
         this.edgeDeviceId = newEdgeDeviceId;
     }
-
+    public void setAdmin(Role role){this.role = role;} //TODO 지워야함
 
     //로직 부분
     //핼퍼 매소드
