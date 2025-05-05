@@ -1,6 +1,7 @@
 package com.team109.javara.domain.vehicle.service;
 
 import com.team109.javara.domain.task.service.TaskService;
+import com.team109.javara.domain.vehicle.dto.SearchRequestDto;
 import com.team109.javara.domain.vehicle.dto.WantedVehicleRequestDto;
 import com.team109.javara.domain.vehicle.dto.WantedVehicleResponseDto;
 import com.team109.javara.domain.vehicle.entity.WantedVehicle;
@@ -14,6 +15,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.stream.Collectors;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 @Service
 @RequiredArgsConstructor
@@ -86,4 +91,34 @@ public class WantedVehicleServiceImpl implements WantedVehicleService {
     public void deleteWantedVehicle(Long id) {
         wantedVehicleRepository.deleteById(id);
     }
+
+
+
+    @Override
+    public Page<WantedVehicleResponseDto> searchVehicles(SearchRequestDto searchRequest) {
+        Pageable pageable = PageRequest.of(searchRequest.getPage(), searchRequest.getSize());
+
+        WantedVehicleStatus status = null;
+        if (searchRequest.getWantedVehicleStatus() != null && !searchRequest.getWantedVehicleStatus().isBlank()) {
+            try {
+                status = WantedVehicleStatus.valueOf(searchRequest.getWantedVehicleStatus().toUpperCase().trim());
+            } catch (IllegalArgumentException e) {
+                throw new RuntimeException("유효하지 않은 상태 값입니다: " + searchRequest.getWantedVehicleStatus());
+            }
+        }
+
+        Page<WantedVehicle> vehicles = wantedVehicleRepository.searchByFilters(
+                searchRequest.getWantedVehicleNumber(),
+                searchRequest.getCaseNumber(),
+                searchRequest.getCrimeType(),
+                searchRequest.getOwnerName(),
+                status,
+                searchRequest.getDeviceId(),
+                pageable
+        );
+
+        return vehicles.map(WantedVehicleResponseDto::fromEntityToPolice);
+    }
+
+
 }

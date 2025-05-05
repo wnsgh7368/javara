@@ -2,11 +2,15 @@ package com.team109.javara.domain.member.service;
 
 import com.team109.javara.domain.member.dto.MemberRequestDto;
 import com.team109.javara.domain.member.dto.MemberInfoResponseDto;
+import com.team109.javara.domain.member.dto.MemberSearchRequestDto;
 import com.team109.javara.domain.member.entity.Member;
 import com.team109.javara.domain.member.entity.enums.Gender;
 import com.team109.javara.domain.member.entity.enums.Role;
 import com.team109.javara.domain.member.repository.MemberRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -71,5 +75,40 @@ public class AdminMemberServiceImpl implements AdminMemberService {
     @Override
     public void deleteMember(Long memberId) {
         memberRepository.deleteById(memberId);
+    }
+
+    @Override
+    public Page<MemberInfoResponseDto> searchMembers(MemberSearchRequestDto searchRequest) {
+        Pageable pageable = PageRequest.of(searchRequest.getPage(), searchRequest.getSize());
+
+
+        Role role = null;
+        if (searchRequest.getRole() != null && !searchRequest.getRole().isBlank()) {
+            try {
+                role = Role.valueOf(searchRequest.getRole().toUpperCase().trim());
+            } catch (IllegalArgumentException e) {
+                throw new RuntimeException("유효하지 않은 Role 값입니다: " + searchRequest.getRole());
+            }
+        }
+
+        Gender gender = null;
+        if (searchRequest.getGender() != null && !searchRequest.getGender().isBlank()) {
+            try {
+                gender = Gender.valueOf(searchRequest.getGender().toUpperCase().trim());
+            } catch (IllegalArgumentException e) {
+                throw new RuntimeException("유효하지 않은 Gender 값입니다: " + searchRequest.getGender());
+            }
+        }
+
+        Page<Member> members = memberRepository.searchByFilters(
+                searchRequest.getUsername(),
+                searchRequest.getName(),
+                searchRequest.getPoliceId(),
+                gender,
+                role,
+                pageable
+        );
+
+        return members.map(MemberInfoResponseDto::fromEntity);
     }
 }
