@@ -1,6 +1,6 @@
 package com.team109.javara.domain.member.controller;
 
-import com.team109.javara.domain.auth.dto.MyInfoDto;
+import com.team109.javara.domain.member.dto.MyInfoDto;
 import com.team109.javara.domain.member.dto.MemberPenaltyPointsDto;
 import com.team109.javara.domain.member.dto.MemberUpdatePasswordDto;
 import com.team109.javara.domain.member.entity.Member;
