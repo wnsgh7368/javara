@@ -94,8 +94,8 @@ public class MemberService {
             }
         }else if(role == Role.USER){
             log.info("일반인임");
-            if (newStatus == MemberStatus.CITIZEN) {
-                command.setCommand("citizen");
+            if (newStatus == MemberStatus.USER) {
+                command.setCommand("user");
             }else if (newStatus == MemberStatus.INACTIVE) {
                 command.setCommand("stop");
             }else {
@@ -148,8 +148,8 @@ public class MemberService {
                     break;
             }
         } else if (role == Role.USER) {
-            if (currentStatus == MemberStatus.CITIZEN) {
-                newCommand.setCommand("citizen");
+            if (currentStatus == MemberStatus.USER) {
+                newCommand.setCommand("user");
             } else {
                 newCommand.setCommand("stop");
             }

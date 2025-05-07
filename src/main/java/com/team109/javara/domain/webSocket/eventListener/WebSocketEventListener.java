@@ -70,7 +70,7 @@ public class WebSocketEventListener {
                     // 처음 접속시 시민일경우
                     SessionCommand startCommand = new SessionCommand();
                     if(member.getRole() == Role.USER){
-                        startCommand.setCommand("citizen");
+                        startCommand.setCommand("user");
                         log.info("일반 시민 접속");
                     }else {
                         startCommand.setCommand("start");

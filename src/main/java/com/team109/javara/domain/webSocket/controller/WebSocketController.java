@@ -66,8 +66,8 @@ public class WebSocketController {
                 case NOT_AVAILABLE:
                     command.setCommand("wanted");
                     break;
-                case CITIZEN:
-                    command.setCommand("citizen");
+                case USER:
+                    command.setCommand("user");
                     break;
                 default: // INACTIVE or 일반 사용자면 일단 멈춤
                     command.setCommand("stop");
