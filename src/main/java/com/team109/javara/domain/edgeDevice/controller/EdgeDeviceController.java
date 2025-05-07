@@ -27,7 +27,7 @@ public class EdgeDeviceController {
     private final MemberRepository memberRepository;
     private final MemberService memberService;
 
-    //TODO: 일반인 on off, 경찰 on off
+    //TODO: 검증, db업데이트
     @Operation(summary = "경찰 순찰모드", description = "경찰 순찰모드입니다.")
     @GetMapping(value = "/app/police/{status}")
     public BaseResponse<MemberStatus> patrolMode(@PathVariable String status, @AuthenticationPrincipal UserDetails userDetails) {
@@ -51,7 +51,7 @@ public class EdgeDeviceController {
     }
 
     @Operation(summary = "일반 시민 주행모드", description = "일반 시민 주행모드입니다.")
-    @GetMapping(value = "/app/citizen/{status}")
+    @GetMapping(value = "/app/user/{status}")
     public BaseResponse<MemberStatus> driveMode(@PathVariable String status, @AuthenticationPrincipal UserDetails userDetails) {
         //로그인 정보로  member 가져옴
         Member member = memberService.getCurrentMember(userDetails);

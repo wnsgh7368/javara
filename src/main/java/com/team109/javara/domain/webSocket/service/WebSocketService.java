@@ -190,8 +190,8 @@ public class WebSocketService {
             }
         }else if(role == Role.USER){
             log.info("일반인임");
-            if (newStatus == MemberStatus.CITIZEN) {
-                command.setCommand("citizen");
+            if (newStatus == MemberStatus.USER) {
+                command.setCommand("user");
             }else{
                 command.setCommand("stop");
             }
@@ -236,8 +236,8 @@ public class WebSocketService {
                     break;
             }
         } else if (role == Role.USER) {
-            if (currentStatus == MemberStatus.CITIZEN) {
-                newCommand.setCommand("citizen");
+            if (currentStatus == MemberStatus.USER) {
+                newCommand.setCommand("user");
             } else {
                 newCommand.setCommand("stop");
             }
