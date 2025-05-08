@@ -11,6 +11,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
+
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -28,12 +30,11 @@ public class TaskService {
     }
 
     @Transactional
-    public void taskCompleted(WantedVehicle wantedVehicle){
-        Task task =  taskRepository.findByWantedVehicle(wantedVehicle).orElseThrow(
-                () -> new GlobalException(ErrorCode.TASK_NOT_FOUND)
-        );
+    public void taskCompleted(Task task){
+
         task.setTaskStatus(TaskStatus.COMPLETED);
+        task.setUpdatedAt(LocalDateTime.now());
         taskRepository.save(task);
-        log.info("수배차량[{}]: 임무 [{}] 완료", wantedVehicle.getWantedVehicleNumber(), task.getTaskId());
+        log.info("수배차량[{}]: 임무 [{}] 완료", task.getWantedVehicle().getWantedVehicleNumber(), task.getTaskId());
     }
 }

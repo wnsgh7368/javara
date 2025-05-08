@@ -1,4 +1,4 @@
-package com.team109.javara.domain.auth.dto;
+package com.team109.javara.domain.member.dto;
 
 import com.team109.javara.domain.member.entity.Member;
 import com.team109.javara.domain.member.entity.enums.Gender;

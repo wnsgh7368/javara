@@ -8,4 +8,5 @@ import java.util.Optional;
 
 public interface TaskRepository  extends JpaRepository<Task, Long> {
     Optional<Task> findByWantedVehicle(WantedVehicle wantedVehicle);
+    Optional<Task> findByWantedVehicle_WantedVehicleNumber(String id);
 }

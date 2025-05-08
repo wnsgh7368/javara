@@ -58,20 +58,6 @@ public class AppWantedVehicleService {
         return WantedVehicleResponseDto.fromEntity(savedVehicle);
     }
 
-    @Transactional
-    public void updateArrestStatus(ArrestStatusDto requestDto) {
-        //차량 정보 가져오기
-        WantedVehicle wantedVehicle = wantedVehicleRepository.findByWantedVehicleNumber(requestDto.getWantedVehicleNumber())
-                .orElseThrow(() -> new GlobalException(ErrorCode.VEHICLE_NOT_FOUND));
-
-
-        if (requestDto.getWantedVehicleStatus() == WantedVehicleStatus.CAPTURED) {
-            taskService.taskCompleted(wantedVehicle);
-        }
-        wantedVehicle.setWantedVehicleStatus(requestDto.getWantedVehicleStatus()); // 차량 상태 추가
-
-    }
-
     public List<WantedVehicleResponseDto> getDetection(String reporterName, Role role) {
         // meberid에 해당하면서 잡힌 목록 보여중
         List<WantedVehicle> vehicles;
