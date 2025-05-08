@@ -14,7 +14,7 @@ import java.util.Optional;
 public interface WantedVehicleRepository extends JpaRepository<WantedVehicle, Long> {
     List<WantedVehicle> findAllByOrderByCreatedAtDesc();
     Optional<WantedVehicle> findByWantedVehicleNumber(String wantedVehicleNumber);
-
+    boolean existsByCaseNumber(String caseNumber);
 
     //경찰의 경우
     List<WantedVehicle> findByTasks_AssignedMember_Id(Long memberId);

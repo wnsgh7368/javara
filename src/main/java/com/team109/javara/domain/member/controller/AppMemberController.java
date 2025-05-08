@@ -1,5 +1,6 @@
 package com.team109.javara.domain.member.controller;
 
+import com.team109.javara.domain.auth.dto.MyInfoDto;
 import com.team109.javara.domain.member.dto.MemberPenaltyPointsDto;
 import com.team109.javara.domain.member.dto.MemberUpdatePasswordDto;
 import com.team109.javara.domain.member.entity.Member;
@@ -78,4 +79,10 @@ public class AppMemberController {
         return BaseResponse.success("벌점 조회 성공", response);
     }
 
+    @GetMapping("/me")
+    public BaseResponse<MyInfoDto> getMyInfo(@AuthenticationPrincipal UserDetails userDetails) {
+        Member member = memberService.getCurrentMember(userDetails);
+        MyInfoDto myInfoDto = MyInfoDto.fromEntity(member);
+        return BaseResponse.success("내 정보 조회 성공.", myInfoDto);
+    }
 }
