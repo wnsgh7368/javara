@@ -48,19 +48,6 @@ public class AppWantedVehicleController {
     }
 
 
-    @Operation(summary = "수배차량 검거 완료 여부 설정", description = "수배 완료 여부설정.")
-    @PostMapping("/arrest")
-    public BaseResponse<Object> updateArrestStatus(@Valid @RequestBody ArrestStatusDto requestDto, @AuthenticationPrincipal UserDetails userDetails) {
-        //로그인 정보로  member 가져옴
-        Member member = memberService.getCurrentMember(userDetails);
-        //끝
-
-        appWantedVehicleService.updateArrestStatus(requestDto);
-
-        return BaseResponse.success("수배차량 검거 완료 여부 설정 변경 성공");
-    }
-
-
     @Operation(summary = "내가 발견한 수배차량 목록 조회", description = "내가 발견한 수배차량 목록 조회합니다.")
     @GetMapping("/detections")
     public BaseResponse<List<WantedVehicleResponseDto>> getDetections(@AuthenticationPrincipal UserDetails userDetails) {
@@ -69,6 +56,7 @@ public class AppWantedVehicleController {
         //끝
 
         List<WantedVehicleResponseDto> vehicle = appWantedVehicleService.getDetection(member.getReporterName(), member.getRole());
+        log.info("member reporter name {}",member.getReporterName());
         return BaseResponse.success("수배차량 조회 성공", vehicle);
     }
 }

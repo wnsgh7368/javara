@@ -124,8 +124,13 @@ public class MemberService {
             log.info("Member의 [{}] edgeDeviceId 같음 [{}]. No update needed.", memberId, newEdgeDeviceId);
             throw new GlobalException(ErrorCode.DUPLICATE_EDGE_DEVICE_ID);
         }
-
-        // 2. 기존 디바이스에 stop 명령 전송
+        // 2. 중복 엣지디바이스 제거
+        if(memberRepository.findByEdgeDeviceId(newEdgeDeviceId).isPresent()){
+            log.info("Member의 [{}] edgeDeviceId [{} 누군가 사용중임.", memberId, newEdgeDeviceId);
+            throw new GlobalException(ErrorCode.DUPLICATE_EDGE_DEVICE_ID, "누군사 사용중인 엣지디바이스 아이디");
+        }
+        
+        // 3. 기존 디바이스에 stop 명령 전송
         if (oldDeviceId != null) {
             SessionCommand stopCommand = new SessionCommand();
             stopCommand.setCommand("stop");
