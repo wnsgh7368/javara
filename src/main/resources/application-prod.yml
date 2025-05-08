@@ -44,4 +44,4 @@ app:
       path: mysqldump
     retention:
       days: 30
-    schedule: 0 0 1 * * *  # 매일 새벽 1시 (초 분 시 일 월 요일)
+    schedule: 0 0 * * * *  # 매일 새벽 1시 (초 분 시 일 월 요일)
