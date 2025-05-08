@@ -22,8 +22,6 @@ public class TaskService {
         Task task = new Task();
         task.setWantedVehicle(wantedVehicle);
         task.setTaskStatus(TaskStatus.ACTIVE);
-        task.setCaseNumber(wantedVehicle.getCaseNumber());
-
         taskRepository.save(task);
 
         log.info("수배차량[{}]: 새로운 임무 [{}] 생성 완료", wantedVehicle.getWantedVehicleNumber(), task.getTaskId());
