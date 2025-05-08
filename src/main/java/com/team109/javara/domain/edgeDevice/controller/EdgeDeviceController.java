@@ -24,7 +24,11 @@ public class EdgeDeviceController {
     private final MemberRepository memberRepository;
     private final MemberService memberService;
 
-    //TODO: 검증, db업데이트
+    // edgeDevice <-> server
+    //TODO 검증 밑, 내장 db 업데이트
+
+
+    // app <-> server
     @Operation(summary = "경찰 순찰모드", description = "경찰 순찰모드입니다.")
     @PostMapping(value = "/app/police/{status}")
     public BaseResponse<MemberStatus> patrolMode(@PathVariable String status, @AuthenticationPrincipal UserDetails userDetails) {
