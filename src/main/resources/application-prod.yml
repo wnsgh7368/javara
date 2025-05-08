@@ -24,10 +24,6 @@ spring:
       hibernate:
         format_sql: true
 
-logging:
-  file:
-    name: /home/t25111/v0.6src/web/backend/logs/backend.log
-
 security:
   jwt:
     secretKey: ${JWT_SECRET_KEY}
@@ -39,3 +35,13 @@ springdoc:
     operationsSorter: alpha
     tags-sorter: alpha
     display-request-duration: true
+
+# 백업 설정
+app:
+  backup:
+    directory: /home/t25111/backup
+    mysqldump:
+      path: mysqldump
+    retention:
+      days: 30
+    schedule: 0 0 1 * * *  # 매일 새벽 1시 (초 분 시 일 월 요일)

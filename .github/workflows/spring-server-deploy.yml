@@ -115,6 +115,6 @@ jobs:
             mkdir -p "$(dirname "$LOG_FILE")"
             
             #백그라운드로 시작
-            nohup java -jar "$JAR_FILE" --spring.profiles.active=$PROFILE > "$LOG_FILE" 2>&1 &
+            nohup java -Xmx1024m -jar "$JAR_FILE" --spring.profiles.active=$PROFILE > "$LOG_FILE" 2>&1 &
             sleep 5
             echo "[t25111] server online"
