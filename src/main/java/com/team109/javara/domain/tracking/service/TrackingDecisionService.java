@@ -189,8 +189,9 @@ public class TrackingDecisionService {
             wantedVehicleRepository.save(wantedVehicle);
 
 
-            //TODO 다른 경찰 찾기 서비스
+            //TODO: 경찰 찾기 알고리즘 필요!!!!!
             Member nextOfficer =   task.getAssignedMember();//policeFinderService.findNextAvailableOfficerForFailedTask(task, CurrentPolice);
+            //TODO: 경찰 찾기 알고리즘 필요!!!!!
 
             // 다음 경찰을 찾으면
             if (nextOfficer != null) {
@@ -235,9 +236,11 @@ public class TrackingDecisionService {
 
 
     // 거절 후 다음 경찰에게 할당 시
-    //TODO: 거절할 경우 위기 기반으로 경찰 찾아서  [서버 주도 임무 할당]
+    // [서버 주도 임무 할당]
     private void findAnotherPolice(Task task) {
+        //TODO: 경찰 찾기 알고리즘 필요!!!!!
         Member nextOfficer =  task.getAssignedMember(); //policeFinderService.findNextAvailableOfficer(task);
+        //TODO: 경찰 찾기 알고리즘 필요!!!!!
 
         WantedVehicle wantedVehicle = wantedVehicleRepository.findByWantedVehicleNumber(task.getWantedVehicle().getWantedVehicleNumber())
                 .orElseThrow(() -> new GlobalException(ErrorCode.VEHICLE_NOT_FOUND));
