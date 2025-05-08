@@ -14,10 +14,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @Slf4j
 @RestController
@@ -29,7 +26,7 @@ public class EdgeDeviceController {
 
     //TODO: 검증, db업데이트
     @Operation(summary = "경찰 순찰모드", description = "경찰 순찰모드입니다.")
-    @GetMapping(value = "/app/police/{status}")
+    @PostMapping(value = "/app/police/{status}")
     public BaseResponse<MemberStatus> patrolMode(@PathVariable String status, @AuthenticationPrincipal UserDetails userDetails) {
         //로그인 정보로  member 가져옴
         Member member = memberService.getCurrentMemberPolice(userDetails);
@@ -51,7 +48,7 @@ public class EdgeDeviceController {
     }
 
     @Operation(summary = "일반 시민 주행모드", description = "일반 시민 주행모드입니다.")
-    @GetMapping(value = "/app/user/{status}")
+    @PostMapping(value = "/app/user/{status}")
     public BaseResponse<MemberStatus> driveMode(@PathVariable String status, @AuthenticationPrincipal UserDetails userDetails) {
         //로그인 정보로  member 가져옴
         Member member = memberService.getCurrentMember(userDetails);
