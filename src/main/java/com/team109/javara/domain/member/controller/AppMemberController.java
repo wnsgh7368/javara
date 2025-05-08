@@ -59,7 +59,7 @@ public class AppMemberController {
 
         return BaseResponse.success("비밀번호 변경에 성공했습니다");
     }
-
+    @Operation(summary = "엣지디바이스 변경")
     @PostMapping(value = "/device/{deviceId}")
     public BaseResponse<Object> updateEdgeDeviceId(@PathVariable String deviceId, @AuthenticationPrincipal UserDetails userDetails) {
         //로그인 정보로  member 가져옴
