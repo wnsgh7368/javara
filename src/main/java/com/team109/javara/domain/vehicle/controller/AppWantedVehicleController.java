@@ -56,6 +56,7 @@ public class AppWantedVehicleController {
         //끝
 
         List<WantedVehicleResponseDto> vehicle = appWantedVehicleService.getDetection(member.getReporterName(), member.getRole());
+        log.info("member reporter name {}",member.getReporterName());
         return BaseResponse.success("수배차량 조회 성공", vehicle);
     }
 }

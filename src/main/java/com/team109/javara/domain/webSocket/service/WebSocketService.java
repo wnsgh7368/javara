@@ -63,7 +63,7 @@ public class WebSocketService {
 
     /** 위치 처리 후 ACK 푸시 */
     public void processLocation(String deviceId, DeviceLocationDto deviceLocationDto) {
-
+        SessionCommand stopCommand = new SessionCommand();
         try {
             log.info("▶ process location for {}", deviceLocationDto.getEdgeDeviceId());
             // TODO: DB 저장/비즈니스 로직
@@ -93,20 +93,22 @@ public class WebSocketService {
             // 3. 데이터 저장 분기 (Logic copied from MqttHandler.handleMessage)
             // (Make sure Role, MemberStatus enums are correctly imported/defined)
             if (memberRole == Role.USER && wantedVehicleId != null) {
-                log.info("Role is USER with wantedVehicleId. Saving to WantedVehicleLocation.");
+                log.info("Role [USER] 수배차량 [{}]. WantedVehicleLocation에 저장",wantedVehicleId);
                 saveWantedVehicleLocation(latitude, longitude, member.getReporterName(), wantedVehicleId, memberId, deviceId);
             } else if (memberRole == Role.POLICE) {
                 if ((memberStatus == MemberStatus.TRACKING || memberStatus == MemberStatus.NOT_AVAILABLE) && wantedVehicleId != null) {
-                    log.info("Role is POLICE, Status is TRACKING/NOT_AVAILABLE with wantedVehicleId. Saving to WantedVehicleLocation.");
-                    saveWantedVehicleLocation(latitude, longitude, member.getName(), wantedVehicleId, memberId, deviceId);
+                    log.info("Role [POLICE] Status [TRACKING,NOT_AVAILABLE] 수배차량 [{}]. WantedVehicleLocation에 저장",wantedVehicleId);
+                    saveWantedVehicleLocation(latitude, longitude, member.getReporterName(), wantedVehicleId, memberId, deviceId);
                 } else if (memberStatus == MemberStatus.ACTIVE) {
-                    log.info("Role is POLICE, Status is ACTIVE. Saving to PoliceLocation.");
+                    log.info("Role [POLICE] Status [ACTIVE]. PoliceLocation에 저장");
                     saveMemberLocation(member, latitude, longitude, memberId, deviceId);
                 } else {
+                    stopCommand.setCommand("stop");
                     log.warn("POLICE location received but conditions not met for saving. Role: {}, Status: {}, WantedVehicleId: {}, Device: {}",
                             memberRole, memberStatus, wantedVehicleId, deviceId);
                 }
             } else {
+                stopCommand.setCommand("stop");
                 log.warn("Location received from non-USER/non-POLICE role or USER without wantedVehicleId. Ignoring. Role: {}, Device: {}",
                         memberRole, deviceId);
             }

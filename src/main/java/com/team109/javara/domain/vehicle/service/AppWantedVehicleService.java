@@ -61,19 +61,20 @@ public class AppWantedVehicleService {
     public List<WantedVehicleResponseDto> getDetection(String reporterName, Role role) {
         // meberid에 해당하면서 잡힌 목록 보여중
         List<WantedVehicle> vehicles;
-
+        log.info("getDetection 시작 [{}], [{}]",reporterName,role);
 
         //경찰일 경우에 모든 정보 줌
         if (role == Role.POLICE) {
             vehicles = wantedVehicleRepository.findByLocations_ReporterName(reporterName);
-            log.debug("경찰일경우 전체 줌");
+            log.info("나 [{}] 발견한 차량들 {}", reporterName, vehicles);
+            log.info("경찰일경우 전체 줌");
             return vehicles.stream()
                     .map(WantedVehicleResponseDto::fromEntityToPolice)
                     .collect(Collectors.toList());
         } else {
             // 일반 사용자일 경우 전체 수배 차량 조회
             vehicles = wantedVehicleRepository.findByLocations_ReporterName(reporterName);
-            log.debug("사용자일경우 일부만 줌");
+            log.info("사용자일경우 일부만 줌");
             return vehicles.stream()
                     .map(WantedVehicleResponseDto::fromEntityToUser)
                     .collect(Collectors.toList());
