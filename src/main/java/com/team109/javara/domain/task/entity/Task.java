@@ -26,8 +26,6 @@ public class Task {
     @Column(name = "task_id")
     private Long taskId;
 
-    private String caseNumber;
-
     @Enumerated(EnumType.STRING)
     @Column(name = "task_status", nullable = false, length = 20)
     private TaskStatus taskStatus;
