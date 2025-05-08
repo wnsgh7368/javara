@@ -48,7 +48,7 @@ public class Member implements UserDetails {
     @Column(name = "name", nullable = false, length = 50)
     private String name; //사람 이름
 
-
+    
     @Enumerated(EnumType.STRING) // ENUM 타입 매핑
     @Column(name = "gender", nullable = true)
     private Gender gender;

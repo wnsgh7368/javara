@@ -1,5 +1,6 @@
 package com.team109.javara.domain.vehicle.controller;
 
+import com.team109.javara.domain.vehicle.dto.SearchRequestDto;
 import com.team109.javara.domain.vehicle.dto.WantedVehicleRequestDto;
 import com.team109.javara.domain.vehicle.dto.WantedVehicleResponseDto;
 import com.team109.javara.domain.vehicle.service.WantedVehicleService;
@@ -7,6 +8,7 @@ import com.team109.javara.global.common.response.BaseResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -50,4 +52,13 @@ public class WantedVehicleController {
         wantedVehicleService.deleteWantedVehicle(id);
         return BaseResponse.success("수배 차량 삭제 성공", null);
     }
+
+    @PostMapping("/search")
+    public BaseResponse<Page<WantedVehicleResponseDto>> searchWantedVehicles(
+            @RequestBody SearchRequestDto searchRequest
+    ) {
+        Page<WantedVehicleResponseDto> result = wantedVehicleService.searchVehicles(searchRequest);
+        return BaseResponse.success("검색 성공", result);
+    }
+
 }
