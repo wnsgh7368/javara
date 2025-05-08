@@ -1,10 +1,12 @@
 package com.team109.javara.domain.member.controller;
 
 import com.team109.javara.domain.member.dto.MemberRequestDto;
+import com.team109.javara.domain.member.dto.MemberSearchRequestDto;
 import com.team109.javara.domain.member.dto.MemberInfoResponseDto;
 import com.team109.javara.domain.member.service.AdminMemberService;
 import com.team109.javara.global.common.response.BaseResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -46,5 +48,13 @@ public class AdminMemberController {
     public BaseResponse<Void> deleteMember(@PathVariable Long id) {
         adminMemberService.deleteMember(id);
         return BaseResponse.success("회원 삭제 성공", null);
+    }
+
+    //검색용
+    @PostMapping("/search")
+    public BaseResponse<Page<MemberInfoResponseDto>> searchMembers(
+            @RequestBody MemberSearchRequestDto searchRequest) {
+        Page<MemberInfoResponseDto> result = adminMemberService.searchMembers(searchRequest);
+        return BaseResponse.success("회원 검색 성공", result);
     }
 }
