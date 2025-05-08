@@ -33,6 +33,7 @@ public class MyInfoDto {
                 .gender(member.getGender())
                 .role(member.getRole())
                 .policeId(member.getPoliceId())
+                .memberStatus(member.getMemberStatus())
                 .penaltyPoints(member.getPenaltyPoints())
                 .createdAt(member.getCreatedAt())
                 .edgeDeviceId(member.getEdgeDeviceId())
