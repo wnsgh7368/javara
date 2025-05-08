@@ -32,23 +32,21 @@ public class DatabaseBackupScheduler {
     @Value("${spring.datasource.username}")
     private String dbUsername;
 
-    @Value("${app.backup.directory:/tmp/db_backups}")
+    @Value("${app.backup.directory}")
     private String backupDirectory;
 
     @Value("${app.backup.mysqldump.path:mysqldump}")
     private String mysqldumpPath;
 
-    @Value("${app.backup.retention.days:30}")
-    private int retentionDays;
 
     // 매주 일요일 새벽 1시에 실행
-    @Scheduled(cron = "${app.backup.schedule:0 0 1 * * 0}")
+    @Scheduled(cron = "${app.backup.schedule}")
     public void backupDatabase() {
-        log.info("Starting scheduled database backup process");
+        log.info("Start db 백업 진행 시작");
 
         String dbName = extractDbNameFromUrl(dbUrl);
         if (dbName == null) {
-            log.error("Could not extract database name from URL: {}", dbUrl);
+            log.error("데이터베이스에 해당 이름 없음 URL: {}", dbUrl);
             return;
         }
 
@@ -63,39 +61,32 @@ public class DatabaseBackupScheduler {
         // 백업 실행
         performBackup(dbName, fullBackupPath);
 
-        // 오래된 백업 파일 정리
-        cleanupOldBackups();
     }
 
     private void createBackupDirectory() {
         File dir = new File(backupDirectory);
         if (!dir.exists()) {
             if (!dir.mkdirs()) {
-                log.error("Failed to create backup directory: {}", backupDirectory);
+                log.error("백업 디렉토리 생성 실패: {}", backupDirectory);
             } else {
-                log.info("Created backup directory: {}", backupDirectory);
+                log.info("백업 디렉토리 생성 성공: {}", backupDirectory);
             }
         }
     }
 
     private void performBackup(String dbName, String fullBackupPath) {
-        // mysqldump 명령어 구성 - .my.cnf 파일 활용 권장
+        // mysqldump 명령어 .my.cnf 파일
         String command = String.format("%s -u%s %s", mysqldumpPath, dbUsername, dbName);
-        log.info("Starting database backup for {} to {}", dbName, fullBackupPath);
+        log.info("백업 시작 {} to {}", dbName, fullBackupPath);
 
         ProcessBuilder processBuilder = new ProcessBuilder();
 
-        // OS에 따라 명령어 구성 (Windows vs Linux/Mac)
-        if (System.getProperty("os.name").toLowerCase().contains("win")) {
-            processBuilder.command("cmd.exe", "/c", command + " > \"" + fullBackupPath + "\"");
-        } else {
-            processBuilder.command("/bin/sh", "-c", command + " > " + fullBackupPath);
-        }
+        processBuilder.command("/bin/sh", "-c", command + " > " + fullBackupPath);
+
 
         try {
             Process process = processBuilder.start();
 
-            // 오류 스트림 읽기 (중요: 에러 메시지 캡처)
             StringBuilder errorOutput = new StringBuilder();
             try (BufferedReader errorReader = new BufferedReader(new InputStreamReader(process.getErrorStream()))) {
                 String line;
@@ -104,65 +95,30 @@ public class DatabaseBackupScheduler {
                 }
             }
 
-            // 프로세스 완료 대기 (타임아웃 설정)
+            // 프로세스 완료 대기
             boolean finished = process.waitFor(10, TimeUnit.MINUTES);
 
             if (finished && process.exitValue() == 0) {
                 File backupFile = new File(fullBackupPath);
                 if (backupFile.exists() && backupFile.length() > 0) {
-                    log.info("Database backup created successfully: {} (Size: {} bytes)",
+                    log.info("백업 성공 {}, {} bytes",
                             fullBackupPath, backupFile.length());
                 } else {
-                    log.warn("Backup process completed but file is empty or missing: {}", fullBackupPath);
+                    log.warn("백업 완료했지만 파일이 없어요 {}", fullBackupPath);
                 }
             } else {
-                log.error("Error occurred during database backup. Exit code: {}, Error: {}",
+                log.error("백업중 오류 Exit code: {}, Error: {}",
                         finished ? process.exitValue() : "Timeout", errorOutput);
             }
         } catch (IOException | InterruptedException e) {
-            log.error("Exception occurred during backup process for " + dbName, e);
+            log.error("에러 " + dbName, e);
             if (e instanceof InterruptedException) {
                 Thread.currentThread().interrupt();
             }
         }
     }
 
-    private void cleanupOldBackups() {
-        File dir = new File(backupDirectory);
-        if (!dir.exists() || !dir.isDirectory()) {
-            return;
-        }
 
-        LocalDate cutoffDate = LocalDate.now().minusDays(retentionDays);
-        File[] files = dir.listFiles((d, name) -> name.endsWith(".sql"));
-
-        if (files != null) {
-            for (File file : files) {
-                try {
-                    // 파일명에서 날짜 추출 (예: dbname_backup_20240501.sql)
-                    String fileName = file.getName();
-                    int dateStartIndex = fileName.lastIndexOf("_") + 1;
-                    int dateEndIndex = fileName.lastIndexOf(".");
-
-                    if (dateStartIndex > 0 && dateEndIndex > dateStartIndex) {
-                        String dateStr = fileName.substring(dateStartIndex, dateEndIndex);
-                        LocalDate fileDate = LocalDate.parse(dateStr,
-                                DateTimeFormatter.ofPattern("yyyyMMdd"));
-
-                        if (fileDate.isBefore(cutoffDate)) {
-                            if (file.delete()) {
-                                log.info("Deleted old backup file: {}", fileName);
-                            } else {
-                                log.warn("Failed to delete old backup file: {}", fileName);
-                            }
-                        }
-                    }
-                } catch (Exception e) {
-                    log.warn("Error while processing backup file: {}", file.getName(), e);
-                }
-            }
-        }
-    }
 
     // JDBC URL에서 DB 이름 추출
     private String extractDbNameFromUrl(String url) {
@@ -171,7 +127,6 @@ public class DatabaseBackupScheduler {
         }
 
         try {
-            // 예: jdbc:mariadb://localhost:3306/dbname?options
             int lastSlash = url.lastIndexOf('/');
             if (lastSlash == -1 || lastSlash == url.length() - 1) {
                 return null;
