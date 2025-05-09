@@ -57,7 +57,7 @@ jobs:
           user: ${{secrets.FTP_USERNAME}}
           password: ${{secrets.FTP_PASSWORD}}
           localDir: .
-          remoteDir: /home/t25111/v0.7src/web/backend
+          remoteDir: /home/t25111/v0.8src/web/backend
           options: '--delete' #업로드 전 remoteDir의 기존 파일 삭제
 
       # 2.3 ssh로 서버 접속 및 스프링 부트 앱 시작
@@ -70,7 +70,7 @@ jobs:
           port: 22
           script: |
             # 변수
-            APP_DIR="/home/t25111/v0.7src/web/backend"
+            APP_DIR="/home/t25111/v0.8src/web/backend"
             JAR_FILE_NAME_PATTERN="javara-*.jar"
             JAR_FILE_PATH_PATTERN="$APP_DIR/$JAR_FILE_NAME_PATTERN" 
             LOG_FILE="$APP_DIR/logs/backend.log" 
