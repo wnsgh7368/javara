@@ -27,7 +27,7 @@ public class Image {
     @Column(name = "image_id")
     private Long imageId;
 
-    @Lob // Good for TEXT type
+    @Lob // 긴 문자열 저장
     @Column(name = "image_url", nullable = false)
     private String imageUrl;
 
