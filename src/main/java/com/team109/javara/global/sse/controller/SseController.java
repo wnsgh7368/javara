@@ -26,7 +26,7 @@ public class SseController {
     private final MemberService memberService;
     private final MemberRepository memberRepository;
 
-    @Operation(summary = "Server Side Sent")
+    @Operation(summary = "sse 연결")
     @GetMapping(value = "/connect", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public ResponseEntity<SseEmitter> connect(@AuthenticationPrincipal UserDetails userDetails) {
         Member member = memberService.getCurrentMember(userDetails);
