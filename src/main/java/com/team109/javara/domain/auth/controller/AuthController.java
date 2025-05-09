@@ -50,7 +50,7 @@ public class AuthController {
     public BaseResponse<TokenResponseDto> refresh(@Valid  @RequestBody RefreshRequestDto refreshRequestDto) {
         TokenResponseDto tokenResponseDto = authService.refreshAccessToken(refreshRequestDto.getRefreshToken());
 
-        return BaseResponse.success("AccesssToken 발급 성공", HttpStatus.CREATED, tokenResponseDto);
+        return BaseResponse.success("AccesssToken 재발급 성공, 새로운 AccesssToken을 사용하세요", HttpStatus.CREATED, tokenResponseDto);
     }
 
     @PostMapping("/logout")
