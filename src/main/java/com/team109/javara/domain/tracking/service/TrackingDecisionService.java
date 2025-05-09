@@ -37,7 +37,8 @@ public class TrackingDecisionService {
     //최초 할당 시 엣지디바이스<->서버
     //TODO 엣지디바이스 컨트롤러에서 검증 부분에서 사용
     @Transactional
-    public void initiateFirstTaskDecision(String wantedVehicleNumber, String firstRespondingDeviceId) {
+    public void initiateFirstTaskDecision(String firstRespondingDeviceId, String wantedVehicleNumber) {
+        log.info("initiateFirstTaskDecision 시작 [{}] [{}]", firstRespondingDeviceId, wantedVehicleNumber);
         Task task = taskRepository.findByWantedVehicle_WantedVehicleNumber(wantedVehicleNumber).orElseThrow(() -> new GlobalException(ErrorCode.TASK_NOT_FOUND));
         if (task.getTaskStatus() == TaskStatus.ACTIVE) {
             Member firstOfficerToAssign = memberRepository.findByEdgeDeviceId(firstRespondingDeviceId).orElseThrow(()-> new GlobalException(ErrorCode.MEMBER_NOT_FOUND, "엣지디바이스에 연결된 사용자를 못 찾았어요."));
@@ -46,9 +47,14 @@ public class TrackingDecisionService {
             task.setAssignedMember(firstOfficerToAssign);
             taskRepository.save(task);
             //모바일로 수락여부알림보냄
+
             notificationService.notifyForTaskDecision(firstOfficerToAssign.getId(), wantedVehicleNumber, task.getTaskId());
+            log.info("모바일로 알림 보내기 성공. 사용자 [{}]", firstOfficerToAssign.getId());
 
             log.info("[Task]: {} ASSIGNED and sent a notification to police: {}", task.getTaskId(), firstOfficerToAssign);
+        }else {
+            log.warn("task [{}]가 active 아닙니다", task.getTaskId());
+            throw new RuntimeException();
         }
     }
 
