@@ -27,7 +27,9 @@ public enum ErrorCode {
     DUPLICATE_EDGE_DEVICE_ID(HttpStatus.BAD_REQUEST, "엣지디바이스id가 같습니다."),
     //엣지디바이스 관련
     DEVICE_NOT_FOUND(HttpStatus.NOT_FOUND,  "엣지디바이스가 없습니다."),
-
+    
+    //이미지 관련
+    INVALID_FILE_NAME(HttpStatus.BAD_REQUEST, "유요한 파일명이 아닙니다. 파일명을 변경하세요."),
 
     //수배차량 관련
     VEHICLE_NOT_FOUND(HttpStatus.NOT_FOUND, "해당 수배차량이 없습니다."),
@@ -44,7 +46,7 @@ public enum ErrorCode {
 
     // 서버 내부 오류 (500 Internal Server Error)
     INTERNAL_SERVER_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "서버 내부 오류가 발생했습니다."),
-
+    
 
     // 필요한 다른 오류 코드 추가...
 
