@@ -35,7 +35,7 @@ public class TrackingDecisionService {
     private final WantedVehicleRepository wantedVehicleRepository;
     private final MemberService memberService;
     //최초 할당 시 엣지디바이스<->서버
-    //TODO 엣지디바이스 컨트롤러에서 검증 부분에서 사용
+    //TODO 경찰이 찾을경우라 일반인이 찾을 경우도 만들어야함
     @Transactional
     public void initiateFirstTaskDecision(String firstRespondingDeviceId, String wantedVehicleNumber) {
         log.info("initiateFirstTaskDecision 시작 [{}] [{}]", firstRespondingDeviceId, wantedVehicleNumber);
@@ -46,8 +46,8 @@ public class TrackingDecisionService {
             task.setTaskStatus(TaskStatus.ASSIGNED);
             task.setAssignedMember(firstOfficerToAssign);
             taskRepository.save(task);
-            //모바일로 수락여부알림보냄
 
+            //  경찰 앱으로 수락여부알림보냄 -> 현재는 경찰이 active 상태라 policeLocation에 저장중임, 수락 거절 후 wantedVehicleLocation에 저장됨, 하지만 일반인은 다름
             notificationService.notifyForTaskDecision(firstOfficerToAssign.getId(), wantedVehicleNumber, task.getTaskId());
             log.info("모바일로 알림 보내기 성공. 사용자 [{}]", firstOfficerToAssign.getId());
 
@@ -124,7 +124,7 @@ public class TrackingDecisionService {
                 task.setUpdatedAt(LocalDateTime.now());
                 taskRepository.save(task);
 
-                //수배차량 추적중
+                //수배차량 수배중
                 wantedVehicle.setWantedVehicleStatus(WantedVehicleStatus.WANTED);
                 wantedVehicle.setUpdatedAt(LocalDateTime.now());
                 wantedVehicleRepository.save(wantedVehicle);
@@ -146,7 +146,7 @@ public class TrackingDecisionService {
     // [서버 주도 임무 할당]
     private void findAnotherPolice(Task task) {
         //TODO: 경찰 찾기 알고리즘 필요!!!!!
-        Member nextOfficer =  task.getAssignedMember(); //policeFinderService.findNextAvailableOfficer(task);
+        Member nextOfficer =  task.getAssignedMember(); //policeFinderService.findNextAvailableOfficer(task, currentPolice);
         //TODO: 경찰 찾기 알고리즘 필요!!!!!
 
         WantedVehicle wantedVehicle = wantedVehicleRepository.findByWantedVehicleNumber(task.getWantedVehicle().getWantedVehicleNumber())
@@ -172,6 +172,7 @@ public class TrackingDecisionService {
             task.setTaskStatus(TaskStatus.FAILED);
             task.setAssignedMember(null);
             task.setUpdatedAt(LocalDateTime.now());
+            // failed 처리 하는 이유 -> 일단 현재 추적이 불가능 -> 다음번에
 
             //수배차량 추적중
             wantedVehicle.setWantedVehicleStatus(WantedVehicleStatus.WANTED);
@@ -244,7 +245,7 @@ public class TrackingDecisionService {
             memberService.updateMemberStatus(CurrentPolice, MemberStatus.ACTIVE);
 
             //TODO: 밑에 중복되는거 바꿔야핟듯
-            Member nextOfficer =   task.getAssignedMember();//policeFinderService.findNextAvailableOfficerForFailedTask(task, CurrentPolice);
+            Member nextOfficer =  task.getAssignedMember(); //policeFinderService.findNextAvailableOfficer(task, currentPolice);
             //TODO: 경찰 찾기 알고리즘 필요!!!!!
 
             // 다음 경찰을 찾으면
@@ -291,3 +292,5 @@ public class TrackingDecisionService {
 
 
 }
+
+
