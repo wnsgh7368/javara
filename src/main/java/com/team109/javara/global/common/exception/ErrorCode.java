@@ -47,8 +47,10 @@ public enum ErrorCode {
     // 서버 내부 오류 (500 Internal Server Error)
     INTERNAL_SERVER_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "서버 내부 오류가 발생했습니다."),
 
+
     // 위치정보 오류
     LOCATION_NOT_FOUND(HttpStatus.NOT_FOUND, "해당 위치 정보를 찾을 수 없습니다."),
+
 
     // 필요한 다른 오류 코드 추가...
 
