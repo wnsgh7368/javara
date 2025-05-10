@@ -1,14 +1,14 @@
 package com.team109.javara.domain.webSocket.service;
 
+import com.team109.javara.domain.location.entity.PoliceLocation;
+import com.team109.javara.domain.location.entity.WantedVehicleLocation;
+import com.team109.javara.domain.location.repository.PoliceLocationRepository;
 import com.team109.javara.domain.member.entity.Member;
-import com.team109.javara.domain.member.entity.PoliceLocation;
 import com.team109.javara.domain.member.entity.enums.MemberStatus;
 import com.team109.javara.domain.member.entity.enums.Role;
-import com.team109.javara.domain.member.repository.MemberLocationRepository;
 import com.team109.javara.domain.member.repository.MemberRepository;
 import com.team109.javara.domain.vehicle.entity.WantedVehicle;
-import com.team109.javara.domain.vehicle.entity.WantedVehicleLocation;
-import com.team109.javara.domain.vehicle.repository.WantedVehicleLocationRepository;
+import com.team109.javara.domain.location.repository.WantedVehicleLocationRepository;
 import com.team109.javara.domain.vehicle.repository.WantedVehicleRepository;
 import com.team109.javara.domain.webSocket.dto.DeviceLocationDto;
 import com.team109.javara.domain.webSocket.dto.SessionCommand;
@@ -47,7 +47,7 @@ public class WebSocketService {
     private WantedVehicleLocationRepository wantedVehicleLocationRepository;
 
     @Autowired
-    private MemberLocationRepository memberLocationRepository;
+    private PoliceLocationRepository policeLocationRepository;
 
     private final SimpMessagingTemplate messagingTemplate;
 
@@ -153,7 +153,7 @@ public class WebSocketService {
         newLocation.setLatitude(latitude);
         newLocation.setLongitude(longitude);
 
-        memberLocationRepository.save(newLocation);
+        policeLocationRepository.save(newLocation);
         log.info("Saved PoliceLocation for member [{}] ({})", memberId, deviceId);
     }
 

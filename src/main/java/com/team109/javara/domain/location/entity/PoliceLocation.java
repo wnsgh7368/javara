@@ -1,5 +1,6 @@
-package com.team109.javara.domain.member.entity;
+package com.team109.javara.domain.location.entity;
 
+import com.team109.javara.domain.member.entity.Member;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -18,13 +19,14 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 public class PoliceLocation {
 
+    //TODO: memberId 매핑이 아니라 아마 PoliceId랑 매핑 해야 될듯!! (회의)
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "member_id", nullable = false)
-    private Member memberId;
+    private Member member;
 
     @Column(nullable = false, precision = 10, scale = 6)
     private BigDecimal latitude;
