@@ -25,7 +25,7 @@ public interface PoliceLocationRepository extends JpaRepository<PoliceLocation, 
         @Query("""
         SELECT pl
         FROM PoliceLocation pl
-        WHERE pl.memberId.id NOT IN :excludedIds
+        WHERE pl.member.id NOT IN :excludedIds
           AND pl.latitude BETWEEN :minLat AND :maxLat
           AND pl.longitude BETWEEN :minLng AND :maxLng
     """)
