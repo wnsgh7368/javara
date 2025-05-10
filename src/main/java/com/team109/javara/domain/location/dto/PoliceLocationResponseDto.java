@@ -23,7 +23,7 @@ public class PoliceLocationResponseDto {
     public static PoliceLocationResponseDto fromEntity(PoliceLocation location) {
         return new PoliceLocationResponseDto(
                 location.getId(),
-                location.getMemberId().getId(),
+                location.getMember().getId(),
                 location.getLatitude(),
                 location.getLongitude(),
                 location.getCreatedAt()
