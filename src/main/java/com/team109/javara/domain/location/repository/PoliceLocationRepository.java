@@ -36,7 +36,7 @@ public interface PoliceLocationRepository extends JpaRepository<PoliceLocation, 
                 @Param("minLng") double minLng,
                 @Param("maxLng") double maxLng
         );
-    }
-
 
 }
+
+

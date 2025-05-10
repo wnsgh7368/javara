@@ -149,7 +149,7 @@ public class WebSocketService {
 
     private void saveMemberLocation(Member member, BigDecimal latitude, BigDecimal longitude, Long memberId, String deviceId) {
         PoliceLocation newLocation = new PoliceLocation();
-        newLocation.setMemberId(member); // Assuming relation is mapped correctly
+        newLocation.setMember(member);
         newLocation.setLatitude(latitude);
         newLocation.setLongitude(longitude);
 
