@@ -58,7 +58,7 @@ public class WantedVehicleResponseDto {
                 .longitude(
                         vehicle.getLocations().stream()
                                 .max(Comparator.comparing(WantedVehicleLocation::getSightedAt))
-                                .map(WantedVehicleLocation::getLatitude)
+                                .map(WantedVehicleLocation::getLongitude)
                                 .orElse(null)
                 )
                 .build();
@@ -93,7 +93,7 @@ public class WantedVehicleResponseDto {
                 .longitude(
                         wantedVehicle.getLocations().stream()
                                 .max(Comparator.comparing(WantedVehicleLocation::getSightedAt))
-                                .map(WantedVehicleLocation::getLatitude)
+                                .map(WantedVehicleLocation::getLongitude)
                                 .orElse(null)
                 )
                 .build();
@@ -128,7 +128,7 @@ public class WantedVehicleResponseDto {
                 .longitude(
                         wantedVehicle.getLocations().stream()
                                 .max(Comparator.comparing(WantedVehicleLocation::getSightedAt))
-                                .map(WantedVehicleLocation::getLatitude)
+                                .map(WantedVehicleLocation::getLongitude)
                                 .orElse(null)
                 )
                 .build();
