@@ -1,8 +1,8 @@
 package com.team109.javara.domain.vehicle.dto;
 
 import com.team109.javara.domain.image.entity.Image;
+import com.team109.javara.domain.location.entity.WantedVehicleLocation;
 import com.team109.javara.domain.vehicle.entity.WantedVehicle;
-import com.team109.javara.domain.vehicle.entity.WantedVehicleLocation;
 import com.team109.javara.domain.vehicle.entity.enums.WantedVehicleStatus;
 import lombok.Builder;
 import lombok.Getter;
@@ -10,8 +10,6 @@ import lombok.Getter;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Comparator;
-import java.util.List;
-import java.util.stream.Collectors;
 
 @Getter
 @Builder

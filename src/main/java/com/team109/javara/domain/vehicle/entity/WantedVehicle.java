@@ -1,6 +1,7 @@
 package com.team109.javara.domain.vehicle.entity;
 
 import com.team109.javara.domain.image.entity.Image;
+import com.team109.javara.domain.location.entity.WantedVehicleLocation;
 import com.team109.javara.domain.task.entity.Task;
 import com.team109.javara.domain.vehicle.entity.enums.WantedVehicleStatus;
 import jakarta.persistence.*;

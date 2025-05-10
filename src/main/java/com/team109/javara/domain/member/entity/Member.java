@@ -1,6 +1,7 @@
 package com.team109.javara.domain.member.entity;
 
 
+import com.team109.javara.domain.location.entity.PoliceLocation;
 import com.team109.javara.domain.member.entity.enums.Role;
 import com.team109.javara.domain.member.entity.enums.Gender;
 import com.team109.javara.domain.member.entity.enums.MemberStatus;

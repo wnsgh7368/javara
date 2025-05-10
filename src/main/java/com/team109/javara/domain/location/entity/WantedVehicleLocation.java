@@ -1,5 +1,6 @@
-package com.team109.javara.domain.vehicle.entity;
+package com.team109.javara.domain.location.entity;
 
+import com.team109.javara.domain.vehicle.entity.WantedVehicle;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
