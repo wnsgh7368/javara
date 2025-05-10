@@ -6,6 +6,7 @@ import com.team109.javara.domain.image.entity.Image;
 import com.team109.javara.domain.image.service.ImageService;
 import com.team109.javara.domain.member.entity.Member;
 import com.team109.javara.domain.member.entity.enums.MemberStatus;
+import com.team109.javara.domain.member.entity.enums.Role;
 import com.team109.javara.domain.member.repository.MemberRepository;
 import com.team109.javara.domain.member.service.MemberService;
 import com.team109.javara.domain.tracking.service.TrackingDecisionService;
@@ -61,14 +62,17 @@ public class EdgeDeviceController {
         responseDto.setWantedVehicleNumber(wantedVehicle.getWantedVehicleNumber());
         responseDto.setWantedVehicleStatus(wantedVehicle.getWantedVehicleStatus());
 
-        try {
-            trackingDecisionService.initiateFirstTaskDecision(member.getEdgeDeviceId(), wantedVehicle.getWantedVehicleNumber());
-            log.info("initiateFirstTaskDecision 처리 완료");
-        }catch (Exception e){
-            return BaseResponse.fail("Task 상태가 ACTIVE 일떄만 가능합니다.", HttpStatus.BAD_REQUEST);
+        //경찰일경우 알림 보내야함
+        if(member.getRole() == Role.POLICE){
+            try {
+                trackingDecisionService.initiateFirstTaskDecision(member.getEdgeDeviceId(), wantedVehicle.getWantedVehicleNumber());
+                log.info("initiateFirstTaskDecision 처리 완료");
+            }catch (Exception e){
+                return BaseResponse.fail("Task 상태가 ACTIVE 일떄만 가능합니다.", HttpStatus.BAD_REQUEST);
+            }
         }
-        return BaseResponse.success("수배차량입니다", responseDto);
 
+        return BaseResponse.success("수배차량입니다", responseDto);
     }
 
     @Operation(summary = "[엣지디바이스 전용] 수배차량목록 가져오기")
