@@ -30,19 +30,19 @@ public enum ErrorCode {
     
     //이미지 관련
     INVALID_FILE_NAME(HttpStatus.BAD_REQUEST, "유요한 파일명이 아닙니다. 파일명을 변경하세요."),
-
+    FILE_NOT_FOUND(HttpStatus.NOT_FOUND, "이미지 파일이 존제하지 않습니다. 파일이 서버로 보내졌는지 다시 확인하세요."),
     //수배차량 관련
     VEHICLE_NOT_FOUND(HttpStatus.NOT_FOUND, "해당 수배차량이 없습니다."),
     DUPLICATE_CASE_NUMBER(HttpStatus.CONFLICT, "이미 존재하는 사건 번호입니다."),
 
     //임무 관련
     TASK_NOT_FOUND(HttpStatus.NOT_FOUND, "해당 임무가 없습니다."),
-    TASK_NOT_ASSIGNED_TO_THIS_OFFICER(HttpStatus.CONFLICT, "임무가 해당 경찰관에게 할당되지 않았습니다."),
+    TASK_NOT_ASSIGNED_TO_THIS_police(HttpStatus.CONFLICT, "임무가 해당 경찰관에게 할당되지 않았습니다."),
     TASK_ALREADY_ACCEPTED_BY_OTHER(HttpStatus.BAD_REQUEST,"다른 경찰관이 이미 수락했습니다."),
     INVALID_TASK_STATUS_FOR_ACCEPTANCE(HttpStatus.BAD_REQUEST, "임무 status 값이 잘못되었습니다"),
     INVALID_TASK_STATUS_FOR_REJECTION(HttpStatus.BAD_REQUEST, "거절은 assigned 상태(앱으로 알림 보낸 상태)에서만 가능합니다."),
     INVALID_TASK_STATUS_FOR_RESULT_PROCESSING(HttpStatus.BAD_REQUEST,"ACCEPT 상태의 임무만 완료 여부(COMPLETE, FAIL)를 설정할 수 있습니다. "),
-    TASK_NOT_ASSIGNED_TO_THIS_OFFICER_FOR_EXECUTION(HttpStatus.BAD_REQUEST, "해당 임무 결과가 다른 경찰에 할당되어 있어 완료 할 수 없습니다"),
+    TASK_NOT_ASSIGNED_TO_THIS_police_FOR_EXECUTION(HttpStatus.BAD_REQUEST, "해당 임무 결과가 다른 경찰에 할당되어 있어 완료 할 수 없습니다"),
 
     // 서버 내부 오류 (500 Internal Server Error)
     INTERNAL_SERVER_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "서버 내부 오류가 발생했습니다."),
