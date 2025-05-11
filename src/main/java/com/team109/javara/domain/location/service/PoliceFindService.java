@@ -1,4 +1,4 @@
-package com.team109.javara.domain.tracking.service;
+package com.team109.javara.domain.location.service;
 
 import com.team109.javara.domain.location.entity.PoliceLocation;
 import com.team109.javara.domain.location.entity.WantedVehicleLocation;
@@ -56,8 +56,8 @@ public class PoliceFindService {
             rejectedIds.add(task.getAssignedMember().getId()); // 해당 필드에 있는 memberId를 거절한 경찰의 Id 목록에 추가.
         }
 
-        // 5. 탐색 반경 단계 (10km → 20km → 30km → 40km → 50km) , TODO: 조정 가능.
-        double[] searchRadii = {10, 20, 30, 40, 50};
+        // 5. 탐색 반경 단계 (.1km → .5km → 1km → 5km → 10km) , TODO: 조정 가능.
+        double[] searchRadii = {0.1, 0.5, 1, 5, 10};
 
         //6. 탐색 로직 (for 문으로 searchRadii를 늘리면서 조회)
         for (double radius : searchRadii) {
@@ -96,7 +96,7 @@ public class PoliceFindService {
             }
         }
         // 못찾으면 ->
-        log.warn("반경 50km 내에서 적절한 경찰을 찾지 못함.");
+        log.warn("반경 10km 내에서 적절한 경찰을 찾지 못함.");
         return null; // 못 찾으면 null TODO: 호출부에서 null 처리 필요!!
     }
 
