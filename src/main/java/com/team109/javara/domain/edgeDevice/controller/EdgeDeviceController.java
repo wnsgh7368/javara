@@ -51,11 +51,16 @@ public class EdgeDeviceController {
     ){
         Member member = memberRepository.findByEdgeDeviceId(deviceId).orElseThrow(()-> new GlobalException(ErrorCode.MEMBER_NOT_FOUND));
         WantedVehicle wantedVehicle = wantedVehicleRepository.findByWantedVehicleNumber(wantedVehicleNumber).orElseThrow(()-> new GlobalException(ErrorCode.VEHICLE_NOT_FOUND));
+        //TODO 수배중이 아닌거 따로 서비스로 만들기
         if(wantedVehicle.getWantedVehicleStatus() != WantedVehicleStatus.WANTED){
             return BaseResponse.fail("수배중이 아닙니다", HttpStatus.CONFLICT);
         }
-        //TODO 이걸 void로 할까??
-        Image savedImage = imageService.storeImage(file, member, wantedVehicle);
+
+        try{
+            imageService.saveImage(file, member, wantedVehicle);
+        }catch (Exception e){
+            log.warn("엣지 디바이스로부터 받은 파일지 존제하지 않습니다. deviceId [{}]", deviceId, e);
+        }
         log.info("엣지디바이스 [{}]에서 보내온 이미지 저장 성공",deviceId);
 
         VerificationResponseDto responseDto = new VerificationResponseDto();
@@ -75,6 +80,7 @@ public class EdgeDeviceController {
         return BaseResponse.success("수배차량입니다", responseDto);
     }
 
+
     @Operation(summary = "[엣지디바이스 전용] 수배차량목록 가져오기")
     @GetMapping("/WantedVehicleList")
     public BaseResponse<List<EdgeDeviceWantedVehicleResponseDto>> getWantedVehicleList(){
@@ -85,38 +91,7 @@ public class EdgeDeviceController {
     }
 
 
-    @Operation(summary = "이미지 업로드 테스트 삭제예정")
-    @PostMapping("/upload")
-    public ResponseEntity<ImageResponse> uploadImage(
-            @RequestParam("file") MultipartFile file,
-            @RequestParam(value = "memberId", required = false) Long memberId, // memberId는 선택적일 수 있음
-            @RequestParam("wantedVehicleId") Long wantedVehicleId) { // wantedVehicleId는 필수라고 가정
 
-        try {
-            // memberId나 wantedVehicleId를 사용하여 실제 Member, WantedVehicle 엔티티를 조회
-            // 실제로는 ID만 넘기는 것보다, 인증된 사용자 정보를 활용하거나 다른 DTO로 받을 수 있음
-            Member member = null;
-            if (memberId != null) {
-                member = memberRepository.findById(memberId)
-                        .orElseThrow(() -> new RuntimeException("Member not found with id: " + memberId));
-            }
-
-            WantedVehicle wantedVehicle = wantedVehicleRepository.findById(wantedVehicleId)
-                    .orElseThrow(() -> new RuntimeException("WantedVehicle not found with id: " + wantedVehicleId));
-
-            Image savedImage = imageService.storeImage(file, member, wantedVehicle);
-
-            ImageResponse response = new ImageResponse(
-                    savedImage.getImageId(),
-                    savedImage.getImageUrl() // 프론트에서 사용할 URL
-            );
-            return ResponseEntity.status(HttpStatus.CREATED).body(response);
-        } catch (RuntimeException e) {
-            // 간단한 예외 처리, 실제로는 더 상세한 예외 처리 필요
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(new ImageResponse(null, null));
-        }
-    }
 
 
     // app <-> server
