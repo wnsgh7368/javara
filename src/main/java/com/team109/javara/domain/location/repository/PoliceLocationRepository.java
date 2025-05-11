@@ -28,7 +28,7 @@ public interface PoliceLocationRepository extends JpaRepository<PoliceLocation, 
         WHERE pl.member.id NOT IN :excludedIds
           AND pl.latitude BETWEEN :minLat AND :maxLat
           AND pl.longitude BETWEEN :minLng AND :maxLng
-    """)
+        """)
         List<PoliceLocation> findWithinBoxExcluding(
                 @Param("excludedIds") Set<Long> excludedIds,
                 @Param("minLat") double minLat,
@@ -38,5 +38,3 @@ public interface PoliceLocationRepository extends JpaRepository<PoliceLocation, 
         );
 
 }
-
-
