@@ -22,21 +22,19 @@ public interface PoliceLocationRepository extends JpaRepository<PoliceLocation, 
     List<PoliceLocation> findByCreatedAtBetween(LocalDateTime start, LocalDateTime end);
 
     // 주어진 위치의 박스 범위 계산
-        @Query("""
-        SELECT pl
-        FROM PoliceLocation pl
-        WHERE pl.memberId.id NOT IN :excludedIds
-          AND pl.latitude BETWEEN :minLat AND :maxLat
-          AND pl.longitude BETWEEN :minLng AND :maxLng
+    @Query("""
+       SELECT pl
+       FROM PoliceLocation pl
+       WHERE pl.member.id NOT IN :excludedIds
+       AND pl.latitude BETWEEN :minLat AND :maxLat
+       AND pl.longitude BETWEEN :minLng AND :maxLng
     """)
-        List<PoliceLocation> findWithinBoxExcluding(
-                @Param("excludedIds") Set<Long> excludedIds,
-                @Param("minLat") double minLat,
-                @Param("maxLat") double maxLat,
-                @Param("minLng") double minLng,
-                @Param("maxLng") double maxLng
-        );
-    }
-
-
+    List<PoliceLocation> findWithinBoxExcluding(
+            @Param("excludedIds") Set<Long> excludedIds,
+            @Param("minLat") double minLat,
+            @Param("maxLat") double maxLat,
+            @Param("minLng") double minLng,
+            @Param("maxLng") double maxLng
+    );
 }
+
