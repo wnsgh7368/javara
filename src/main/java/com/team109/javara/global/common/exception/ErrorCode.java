@@ -30,7 +30,7 @@ public enum ErrorCode {
     
     //이미지 관련
     INVALID_FILE_NAME(HttpStatus.BAD_REQUEST, "유요한 파일명이 아닙니다. 파일명을 변경하세요."),
-
+    FILE_NOT_FOUND(HttpStatus.NOT_FOUND, "이미지 파일이 존제하지 않습니다. 파일이 서버로 보내졌는지 다시 확인하세요."),
     //수배차량 관련
     VEHICLE_NOT_FOUND(HttpStatus.NOT_FOUND, "해당 수배차량이 없습니다."),
     DUPLICATE_CASE_NUMBER(HttpStatus.CONFLICT, "이미 존재하는 사건 번호입니다."),
