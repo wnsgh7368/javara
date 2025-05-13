@@ -3,10 +3,13 @@ package com.team109.javara.domain.member.service;
 import com.team109.javara.domain.member.dto.MemberRequestDto;
 import com.team109.javara.domain.member.dto.MemberInfoResponseDto;
 import com.team109.javara.domain.member.dto.MemberSearchRequestDto;
+import com.team109.javara.domain.member.dto.MemberUpdateByFeildRequestDto;
 import com.team109.javara.domain.member.entity.Member;
 import com.team109.javara.domain.member.entity.enums.Gender;
 import com.team109.javara.domain.member.entity.enums.Role;
 import com.team109.javara.domain.member.repository.MemberRepository;
+import com.team109.javara.global.common.exception.ErrorCode;
+import com.team109.javara.global.common.exception.GlobalException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -24,9 +27,14 @@ public class AdminMemberServiceImpl implements AdminMemberService {
     private final MemberRepository memberRepository;
     private final PasswordEncoder passwordEncoder;
 
+
     // Create
     @Override
     public MemberInfoResponseDto createMember(MemberRequestDto requestDto) {
+
+        if (memberRepository.existsByUsername(requestDto.getUsername())) {
+            throw new GlobalException(ErrorCode.DUPLICATE_USERNAME, "이미 사용 중인 아이디입니다.");
+        }
         Member member = Member.builder()
                 .username(requestDto.getUsername())
                 .password(passwordEncoder.encode(requestDto.getPassword()))
@@ -61,6 +69,7 @@ public class AdminMemberServiceImpl implements AdminMemberService {
     public MemberInfoResponseDto updateMember(Long memberId, MemberRequestDto requestDto) {
         Member member = memberRepository.findById(memberId)
                 .orElseThrow(() -> new RuntimeException("Member not found"));
+
 
         member.changePassword(passwordEncoder.encode(requestDto.getPassword()));
         member.setMemberStatus(member.getMemberStatus()); // 필요하면 수정
@@ -110,5 +119,28 @@ public class AdminMemberServiceImpl implements AdminMemberService {
         );
 
         return members.map(MemberInfoResponseDto::fromEntity);
+    }
+
+    @Override
+    public MemberInfoResponseDto updateMemberField(Long memberId, MemberUpdateByFeildRequestDto dto) {
+        Member member = memberRepository.findById(memberId)
+                .orElseThrow(() -> new GlobalException(ErrorCode.MEMBER_NOT_FOUND));
+
+        String field = dto.getField();
+        String value = dto.getNewValue();
+
+        switch (field) {
+            case "name" -> member.setName(value);
+            case "password" -> member.setPassword(passwordEncoder.encode(value)); // 비밀번호 수정(뺄까 말까 고민)
+            case "gender" -> member.setGender(Gender.valueOf(value));
+            case "role" -> member.setRole(Role.valueOf(value));
+            case "policeId" -> member.setPoliceId(value);
+            case "edgeDeviceId" -> member.setEdgeDeviceId(value);
+            default -> throw new GlobalException(ErrorCode.INVALID_INPUT_VALUE, "지원하지 않는 필드명입니다.");
+        }
+
+        return MemberInfoResponseDto.fromEntity(memberRepository.save(member));
+
+
     }
 }
