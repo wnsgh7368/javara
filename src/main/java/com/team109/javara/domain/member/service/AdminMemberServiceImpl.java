@@ -86,6 +86,7 @@ public class AdminMemberServiceImpl implements AdminMemberService {
         memberRepository.deleteById(memberId);
     }
 
+    //search By Feild
     @Override
     public Page<MemberInfoResponseDto> searchMembers(MemberSearchRequestDto searchRequest) {
         Pageable pageable = PageRequest.of(searchRequest.getPage(), searchRequest.getSize());
