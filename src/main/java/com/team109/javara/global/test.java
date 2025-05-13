@@ -19,6 +19,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -28,6 +29,10 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
+import javax.sql.DataSource;
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -41,6 +46,26 @@ public class test {
     private final SseEmitterService sseEmitterService;
     private final WantedVehicleRepository wantedVehicleRepository;
     private final ImageService imageService;
+
+        @Autowired
+        private DataSource dataSource;
+
+        @DeleteMapping("/drop-column")
+        public ResponseEntity<String> dropColumn() {
+            String sql = "ALTER TABLE police_location DROP COLUMN member";
+
+            try (Connection conn = dataSource.getConnection();
+                 Statement stmt = conn.createStatement()) {
+
+                stmt.executeUpdate(sql);
+                return ResponseEntity.ok("Column dropped successfully.");
+            } catch (SQLException e) {
+                e.printStackTrace();
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                        .body("Failed to drop column: " + e.getMessage());
+            }
+        }
+
 
     @Operation(summary = "이미지 업로드 테스트")
     @PostMapping("/upload")
