@@ -1,13 +1,11 @@
 package com.team109.javara.domain.location.controller;
 
 import com.team109.javara.domain.location.dto.WantedVehicleLocationResponseDto;
+import com.team109.javara.domain.location.entity.WantedVehicleLocation;
 import com.team109.javara.domain.location.service.WantedVehicleLocationService;
 import com.team109.javara.global.common.response.BaseResponse;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -17,7 +15,7 @@ import java.util.List;
 public class WantedVehicleLocationController {
     private final WantedVehicleLocationService locationService;
 
-    @GetMapping("/wanted-vehicle")
+    @GetMapping("/wanted-vehicles")
     public BaseResponse<List<WantedVehicleLocationResponseDto>> getWantedVehiclesInViewport(
             @RequestParam double centerLat,
             @RequestParam double centerLng,
@@ -27,5 +25,11 @@ public class WantedVehicleLocationController {
         return BaseResponse.success("조회성공", result);
     }
 
-
+    @GetMapping("/wanted-vehicles/{vehicleNumber}")
+    public BaseResponse<WantedVehicleLocationResponseDto> getWantedVehiclesByVehicleNumber(
+            @PathVariable String vehicleNumber
+    ) {
+        WantedVehicleLocationResponseDto result = locationService.findVehiclesByVehicleNumber(vehicleNumber);
+        return BaseResponse.success("조회성공", result);
+    }
 }

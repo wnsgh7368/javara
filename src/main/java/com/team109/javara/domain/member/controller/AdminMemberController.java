@@ -3,6 +3,7 @@ package com.team109.javara.domain.member.controller;
 import com.team109.javara.domain.member.dto.MemberRequestDto;
 import com.team109.javara.domain.member.dto.MemberSearchRequestDto;
 import com.team109.javara.domain.member.dto.MemberInfoResponseDto;
+import com.team109.javara.domain.member.dto.MemberUpdateByFeildRequestDto;
 import com.team109.javara.domain.member.service.AdminMemberService;
 import com.team109.javara.global.common.response.BaseResponse;
 import lombok.RequiredArgsConstructor;
@@ -56,5 +57,14 @@ public class AdminMemberController {
             @RequestBody MemberSearchRequestDto searchRequest) {
         Page<MemberInfoResponseDto> result = adminMemberService.searchMembers(searchRequest);
         return BaseResponse.success("회원 검색 성공", result);
+    }
+
+    //필드별 수정
+    @PutMapping("/{id}/field")
+    public BaseResponse<MemberInfoResponseDto> updateMemberField(
+            @PathVariable Long id,
+            @RequestBody MemberUpdateByFeildRequestDto dto) {
+        MemberInfoResponseDto response = adminMemberService.updateMemberField(id, dto);
+        return BaseResponse.success("회원 필드 수정 성공", response);
     }
 }

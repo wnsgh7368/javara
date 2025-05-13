@@ -81,4 +81,12 @@ public class WantedVehicleLocationService {
             };
         }
     }
+
+    public WantedVehicleLocationResponseDto findVehiclesByVehicleNumber(String vehicleNumber) {
+        WantedVehicleLocation location = locationRepository
+                .findTopByWantedVehicle_WantedVehicleNumberOrderBySightedAtDesc(vehicleNumber)
+                .orElseThrow( () -> new RuntimeException("해당 차량의 위치가 없습니다"));
+
+        return WantedVehicleLocationResponseDto.fromEntity(location);
+    }
 }
