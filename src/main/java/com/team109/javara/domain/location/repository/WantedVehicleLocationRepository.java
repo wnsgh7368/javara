@@ -11,9 +11,11 @@ import java.util.Optional;
 public interface WantedVehicleLocationRepository extends JpaRepository<WantedVehicleLocation, Long> {
 
     Optional<WantedVehicleLocation> findTopByWantedVehicle_WantedVehicleIdOrderBySightedAtDesc(Long wantedVehicleId);
+    Optional<WantedVehicleLocation> findTopByWantedVehicle_WantedVehicleNumberOrderBySightedAtDesc(String vehicleNumber);
 
     List<WantedVehicleLocation> findByLatitudeBetweenAndLongitudeBetween(
             double swLat, double neLat, double swLng, double neLng
     );
+
 }
 
