@@ -67,8 +67,8 @@ public class EdgeDeviceController {
         responseDto.setWantedVehicleNumber(wantedVehicle.getWantedVehicleNumber());
         responseDto.setWantedVehicleStatus(wantedVehicle.getWantedVehicleStatus());
 
-        //경찰일경우 알림 보내야함
-        if(member.getRole() == Role.POLICE){
+        //경찰이면서 active 경우 알림 보내야함. 아니면 그냥 일반 시민같이 수배차량 위치만 전송
+        if(member.getRole() == Role.POLICE && member.getMemberStatus() == MemberStatus.ACTIVE){
             try {
                 trackingDecisionService.initiateFirstTaskDecision(member.getEdgeDeviceId(), wantedVehicle.getWantedVehicleNumber());
                 log.info("initiateFirstTaskDecision 처리 완료");
