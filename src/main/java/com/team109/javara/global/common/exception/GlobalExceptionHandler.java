@@ -87,10 +87,4 @@ public class GlobalExceptionHandler {
         return BaseResponse.fail(ErrorCode.INTERNAL_SERVER_ERROR.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
-//    // 그 외 처리되지 않은 모든 예외 처리
-//    @ExceptionHandler(Exception.class)
-//    public BaseResponse<Object> handleAllUncaughtException(Exception e) {
-//        log.error("알 수 없는 예외 발생", e); // 예상치 못한 에러는 error 레벨로 로그 + 스택 트레이스 포함
-//        return BaseResponse.fail("서버 내부 오류가 발생했습니다. 관리자에게 문의하세요.", HttpStatus.INTERNAL_SERVER_ERROR);
-//    }
 }

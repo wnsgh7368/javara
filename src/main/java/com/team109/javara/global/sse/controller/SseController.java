@@ -24,7 +24,6 @@ public class SseController {
 
     private final SseEmitterService sseEmitterService;
     private final MemberService memberService;
-    private final MemberRepository memberRepository;
 
     @Operation(summary = "sse 연결")
     @GetMapping(value = "/connect", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
@@ -33,11 +32,11 @@ public class SseController {
         Long memberId = member.getId();
         try {
             SseEmitter emitter = sseEmitterService.createEmitter(memberId);
-            log.info("SSE emitter created successfully for policeId: {}", memberId);
+            log.info("SSE 연결 성공 member [{}]", memberId);
             return ResponseEntity.ok(emitter);
         } catch (Exception e) {
-            log.error("Error creating SSE emitter for policeId: {}", memberId, e);
-            return ResponseEntity.status(500).build(); // Internal Server Error
+            log.error("SSE 연결 실패 member {}", memberId, e);
+            return ResponseEntity.status(500).build();
         }
     }
 

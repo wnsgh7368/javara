@@ -140,7 +140,6 @@ public class DatabaseBackupScheduler {
             }
             return dbNameAndParams;
         } catch (Exception e) {
-            log.warn("Failed to parse DB name from URL: {}", url, e);
             return null;
         }
     }

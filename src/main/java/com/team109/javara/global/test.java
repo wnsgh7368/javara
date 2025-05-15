@@ -114,23 +114,6 @@ public class test {
         }
     }
 
-    @Operation(summary = "특정 ID에게 알림 발송 트리거 ")
-    @GetMapping(value = "/sse/notify/{id}") // produces 제거, 반환 타입 변경
-    public ResponseEntity<String> notifyTest(@PathVariable Long id) {
-        log.info("Notification trigger request received for ID: {}", id);
-        Map<String, Object> eventDetails = new HashMap<>();
-        eventDetails.put("description", "테스트 알림 from Controller"); // 키 이름 수정
-        eventDetails.put("timestamp", System.currentTimeMillis());
-
-        try {
-            sseEmitterService.notifyToPoliceTest(id, eventDetails);
-            log.info("Notification sent successfully to ID: {}", id);
-            return ResponseEntity.ok("Notification sent to ID: " + id);
-        } catch (Exception e) {
-            log.error("Error sending notification to ID: {}", id, e);
-            return ResponseEntity.status(500).body("Error sending notification to ID: " + id);
-        }
-    }
 
     @Operation(summary = "유저 아이디 기반으로 어드민 만들기", description = "어드민 만들기")
     @GetMapping(value = "{username}")
@@ -141,37 +124,7 @@ public class test {
         return BaseResponse.success("유저를 어드민으로 만들기 성공");
     }
 
-    @Operation(summary = "로그인 필요한 사이트 get 요청 테스트", description = "로그인 필요한 사이트 get 요청 테스트")
-    @GetMapping(value = "/test/{status}")
-    @Transactional
-    public BaseResponse<MemberStatus> test1(@PathVariable String status, @AuthenticationPrincipal UserDetails userDetails) {
-        //로그인 정보로  member 가져옴
-        if (userDetails == null) {
-            throw new GlobalException(ErrorCode.AUTHENTICATION_FAILED);
-        }
-        Member member = memberRepository.findByUsername(userDetails.getUsername())
-                .orElseThrow(() -> new GlobalException(ErrorCode.MEMBER_NOT_FOUND));
-        //끝
 
-        MemberStatus memberStatus;
-        try {
-            memberStatus = MemberStatus.valueOf(status.toUpperCase());
-        } catch (IllegalArgumentException e) {
-            throw new GlobalException(ErrorCode.INVALID_INPUT_VALUE, "Invalid status value");
-        }
-
-        try{
-            log.info("id {} memberStatus {} ", member.getId(), memberStatus);
-            //memberService.updatePoliceStatus(member.getId(), memberStatus);
-            log.info(" memberService.updatePoliceStatus");
-            webSocketService.updateMemberStatus(member.getId(), memberStatus);
-            log.info(" webSocketService.updatePoliceStatus");
-        }catch (NullPointerException e){
-            throw new GlobalException(ErrorCode.DEVICE_NOT_FOUND);
-        }
-
-        return BaseResponse.success("토큰테스트성공", memberStatus);
-    }
 
     @GetMapping("/test/get")
     public BaseResponse<MemberStatus> getTest() {
@@ -180,21 +133,6 @@ public class test {
         return BaseResponse.success("상태 변경 성공", member.getMemberStatus());
     }
 
-    @PostMapping(value = "/device/{deviceId}")
-    public BaseResponse<Object> changeDeviceId(@PathVariable String deviceId, @AuthenticationPrincipal UserDetails userDetails) {
-        //로그인 정보로  member 가져옴
-        if (userDetails == null) {
-            throw new GlobalException(ErrorCode.AUTHENTICATION_FAILED);
-        }
-        Member member = memberRepository.findByUsername(userDetails.getUsername())
-                .orElseThrow(() -> new GlobalException(ErrorCode.MEMBER_NOT_FOUND));
-        //끝
 
-
-        webSocketService.updateDeviceId(member.getId(), deviceId);
-
-        //memberService.updateEdgeDeviceId(member.getId(), deviceId);
-        return BaseResponse.success("잘바꿈", deviceId);
-    }
 
 }

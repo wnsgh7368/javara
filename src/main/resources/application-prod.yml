@@ -27,6 +27,7 @@ spring:
   #이미지관련
   file:
     directory: /home/t25111/img
+    serverUrl: http://ceprj.gachon.ac.kr:60011/home/t25111/img/
   servlet:
     multipart:
       enabled: true
