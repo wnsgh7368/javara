@@ -44,19 +44,17 @@ public class TrackingDecisionService {
         log.info("initiateFirstTaskDecision 시작 [{}] [{}]", firstRespondingDeviceId, wantedVehicleNumber);
         Task task = taskRepository.findByWantedVehicle_WantedVehicleNumber(wantedVehicleNumber).orElseThrow(() -> new GlobalException(ErrorCode.TASK_NOT_FOUND));
         if (task.getTaskStatus() == TaskStatus.ACTIVE) {
-            Member firstpoliceToAssign = memberRepository.findByEdgeDeviceId(firstRespondingDeviceId).orElseThrow(()-> new GlobalException(ErrorCode.MEMBER_NOT_FOUND, "엣지디바이스에 연결된 사용자를 못 찾았어요."));
+            Member firstPoliceToAssign = memberRepository.findByEdgeDeviceId(firstRespondingDeviceId).orElseThrow(()-> new GlobalException(ErrorCode.MEMBER_NOT_FOUND, "엣지디바이스에 연결된 사용자를 못 찾았어요."));
 
             task.setTaskStatus(TaskStatus.ASSIGNED);
-            task.setAssignedMember(firstpoliceToAssign);
+            task.setAssignedMember(firstPoliceToAssign);
             taskRepository.save(task);
 
             //  경찰 앱으로 수락여부알림보냄 -> 현재는 경찰이 active 상태라 policeLocation에 저장중임, 수락 거절 후 wantedVehicleLocation에 저장됨, 하지만 일반인은 다름
-            notificationService.notifyForTaskDecision(firstpoliceToAssign.getId(), wantedVehicleNumber, task.getTaskId());
-            log.info("모바일로 알림 보내기 성공. 사용자 [{}]", firstpoliceToAssign.getId());
-
-            log.info("[Task]: {} ASSIGNED and sent a notification to police: {}", task.getTaskId(), firstpoliceToAssign);
+            notificationService.notifyForTaskDecision(firstPoliceToAssign.getId(), wantedVehicleNumber, task.getTaskId());
+            log.info("Task [{}] 상태 [ASSIGNED], 경찰한테 알림 보내기 성공 member [{}]", task.getTaskId(), firstPoliceToAssign);
         }else {
-            log.warn("task [{}]가 active 아닙니다", task.getTaskId());
+            log.warn("task [{}]가 [active] 아닙니다", task.getTaskId());
             throw new RuntimeException();
         }
     }
@@ -90,7 +88,7 @@ public class TrackingDecisionService {
                 throw new GlobalException(ErrorCode.TASK_ALREADY_ACCEPTED_BY_OTHER);
             }
             // 이미  수락한 임무에 또 수락 요청이 온 경우 무시
-            log.warn("Task [{}] already ACCEPTED by [{}]", task.getTaskId(), memberId);
+            log.warn("Task [{}]는 member [{}]가 이미  [ACCEPTED] 했습니다", task.getTaskId(), memberId);
             return;
         }
 
@@ -114,7 +112,7 @@ public class TrackingDecisionService {
 
                 // TODO: 수락 관련 로직
 
-                log.info("Task [{}] ACCEPTED by [{}]", task.getTaskId(), memberId);
+                log.info("Task [{}] [ACCEPTED]: member [{}]", task.getTaskId(), memberId);
             } else {
                 throw new GlobalException(ErrorCode.INVALID_TASK_STATUS_FOR_ACCEPTANCE);
             }
@@ -135,7 +133,7 @@ public class TrackingDecisionService {
                 // member 상태 NOT_AVAILABLE
                 memberService.updateMemberStatus(member, MemberStatus.NOT_AVAILABLE);
 
-                log.info("Task [{}] REJECTED by [{}]. 다른 경찰관 찾기 시작", task.getTaskId(), memberId);
+                log.info("Task [{}] [REJECTED]: member [{}]. 다른 경찰관 찾기 시작", task.getTaskId(), memberId);
                 findAnotherPolice(task); // 다음 경찰 찾기, 여기에도 taskRepository.save(task); 들어가
             } else {
                 throw new GlobalException(ErrorCode.INVALID_TASK_STATUS_FOR_REJECTION);
@@ -148,15 +146,15 @@ public class TrackingDecisionService {
     // 거절 후 다음 경찰에게 할당 시
     // [서버 주도 임무 할당]
     private void findAnotherPolice(Task task) {
-        Member nextpolice = policeFindService.findNextAvailablePolice(task);
+        Member nextPolice = policeFindService.findNextAvailablePolice(task);
 
         WantedVehicle wantedVehicle = wantedVehicleRepository.findByWantedVehicleNumber(task.getWantedVehicle().getWantedVehicleNumber())
                 .orElseThrow(() -> new GlobalException(ErrorCode.VEHICLE_NOT_FOUND));
 
         // 찾으면
-        if (nextpolice != null) {
+        if (nextPolice != null) {
             task.setTaskStatus(TaskStatus.ASSIGNED);
-            task.setAssignedMember(nextpolice); // 다음 경찰
+            task.setAssignedMember(nextPolice); // 다음 경찰
             task.setUpdatedAt(LocalDateTime.now());
             taskRepository.save(task);
 
@@ -165,10 +163,10 @@ public class TrackingDecisionService {
             wantedVehicle.setUpdatedAt(LocalDateTime.now());
             wantedVehicleRepository.save(wantedVehicle);
 
-            memberService.updateMemberStatus(nextpolice, MemberStatus.TRACKING);
+            memberService.updateMemberStatus(nextPolice, MemberStatus.TRACKING);
 
-            notificationService.notifyForTaskDecision(nextpolice.getId(), task.getWantedVehicle().getWantedVehicleNumber() ,task.getTaskId());
-            log.info("Task [{}] ASSIGNED to new Police [{}].", task.getTaskId(), nextpolice.getId());
+            notificationService.notifyForTaskDecision(nextPolice.getId(), task.getWantedVehicle().getWantedVehicleNumber() ,task.getTaskId());
+            log.info("Task [{}] [ASSIGNED] -> new Police [{}].", task.getTaskId(), nextPolice.getId());
         } else {
             task.setTaskStatus(TaskStatus.FAILED);
             task.setAssignedMember(null);
@@ -181,7 +179,7 @@ public class TrackingDecisionService {
             wantedVehicleRepository.save(wantedVehicle);
 
             taskRepository.save(task);
-            log.warn("Task [{}] REJECTED, Task FAILED.", task.getTaskId());
+            log.warn("Task [{}] [REJECTED], Task [FAILED].", task.getTaskId());
         }
     }
 
@@ -194,18 +192,18 @@ public class TrackingDecisionService {
                 .orElseThrow(() -> new GlobalException(ErrorCode.VEHICLE_NOT_FOUND));
 
 
-        Long reportingpoliceId = requestDto.getMemberId();
+        Long reportingPoliceId = requestDto.getMemberId();
 
 
         // 1. Task가 ACCEPTED 상태 검증
         if (task.getTaskStatus() != TaskStatus.ACCEPTED) {
-            log.warn("Task {} is not in ACCEPTED state (current: {}). Cannot process result decision.", task.getTaskId(), task.getTaskStatus());
+            log.warn("Task [{}] [ACCEPTED] 상태 아닙니다. (현재: {}) 임무 결과 설정 불가능", task.getTaskId(), task.getTaskStatus());
             throw new GlobalException(ErrorCode.INVALID_TASK_STATUS_FOR_RESULT_PROCESSING);
         }
         // 2. Task를 할당받은 경찰이 보고한 경찰과 일치?
-        if (task.getAssignedMember() == null || !task.getAssignedMember().getId().equals(reportingpoliceId)) {
-            log.warn("Task {} result reported by police {} but assigned to police {}.",
-                    task.getTaskId(), reportingpoliceId, task.getAssignedMember() != null ? task.getAssignedMember().getId() : "null");
+        if (task.getAssignedMember() == null || !task.getAssignedMember().getId().equals(reportingPoliceId)) {
+            log.warn("Task [{}] 결과가 경찰 [{}]로부터 결과가 왔지만 다른 경찰한테 할당되어있습니다: 할당된 경찰 [{}].",
+                    task.getTaskId(), reportingPoliceId, task.getAssignedMember() != null ? task.getAssignedMember().getId() : "null");
             throw new GlobalException(ErrorCode.TASK_NOT_ASSIGNED_TO_THIS_police_FOR_EXECUTION,"해당 임무 결과가 다른 경찰에 할당되어 있어 완료 할 수 없습니다. Task:"+task.getTaskId()+" 할당된 경찰: " +task.getAssignedMember().getId());
         }
 
@@ -224,7 +222,7 @@ public class TrackingDecisionService {
             // 완료한 경찰의 상태를 ACTIVE로 변경
             memberService.updateMemberStatus(CurrentPolice, MemberStatus.ACTIVE);
 
-            log.info("Task [{}] COMPLETED by [{}].", task.getTaskId(), CurrentPolice.getId());
+            log.info("Task [{}] COMPLETED: member [{}].", task.getTaskId(), CurrentPolice.getId());
 
             //어드민 웹에 알림 가능
 
@@ -232,7 +230,7 @@ public class TrackingDecisionService {
         // 임무 수행 실패 FAIL
         else if (requestDto.getDecision() == TrackingResultRequestDto.Decision.FAILED) {
 
-            log.info("Task [{}] FAILED by [{}].", task.getTaskId(), CurrentPolice.getId());
+            log.info("Task [{}] FAILED: member [{}].", task.getTaskId(), CurrentPolice.getId());
 
             task.setTaskStatus(TaskStatus.FAILED);
             task.setAssignedMember(null);
@@ -251,13 +249,13 @@ public class TrackingDecisionService {
 
 
 //            //밑에 중복되는거 바꿔야핟듯
-//            Member nextpolice =  task.getAssignedMember(); //policeFinderService.findNextAvailablepolice(task, currentPolice);
+//            Member nextPolice =  task.getAssignedMember(); //policeFinderService.findNextAvailablepolice(task, currentPolice);
 //
 //
 //            // 다음 경찰을 찾으면
-//            if (nextpolice != null) {
+//            if (nextPolice != null) {
 //                task.setTaskStatus(TaskStatus.ASSIGNED);
-//                task.setAssignedMember(nextpolice);
+//                task.setAssignedMember(nextPolice);
 //                task.setUpdatedAt(LocalDateTime.now());
 //                taskRepository.save(task);
 //                //수배차량 추적중
@@ -265,12 +263,12 @@ public class TrackingDecisionService {
 //                wantedVehicle.setUpdatedAt(LocalDateTime.now());
 //                wantedVehicleRepository.save(wantedVehicle);
 //
-//                memberService.updateMemberStatus(nextpolice, MemberStatus.TRACKING);
+//                memberService.updateMemberStatus(nextPolice, MemberStatus.TRACKING);
 //
 //                String wantedVehicleNumber = task.getWantedVehicle().getWantedVehicleNumber();
 //                // 새로운 경찰에게 알림 보내기 (NotificationService 사용)
-//                notificationService.notifyForTaskDecision(nextpolice.getId(), wantedVehicleNumber, task.getTaskId());
-//                log.info("Task [{}] 다른 경찰 [{}] 에게 재할당 알림 보냄.", task.getTaskId(), nextpolice.getId());
+//                notificationService.notifyForTaskDecision(nextPolice.getId(), wantedVehicleNumber, task.getTaskId());
+//                log.info("Task [{}] 다른 경찰 [{}] 에게 재할당 알림 보냄.", task.getTaskId(), nextPolice.getId());
 //
 //            } else {
 //                // 재할당할 다음 경찰을 못찾으면 fail

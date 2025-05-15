@@ -109,15 +109,15 @@ public class AuthService {
 
             // 3. DB 검증
             if (storedToken == null) {
-                log.warn("DB에 Refresh Token 없음. 사용자: {}", username);
-                throw new GlobalException(ErrorCode.INVALID_REFRESH_TOKEN, ("Invalid or expired refresh token. No token found in DB."));
+                log.warn("DB에 refresh Token 없음. 사용자: {}", username);
+                throw new GlobalException(ErrorCode.INVALID_REFRESH_TOKEN, ("DB에 refresh token 없습니다."));
             }
 
             // 4. 사용자에서온 refresh token과 DB에 저장된 토큰이 일치하는지 확인
             if (!storedToken.getRefreshToken().equals(refreshToken)) {
-                log.warn("Refresh Token과 db에 있는 refresh token 불일치. 사용자: {}", username);
+                log.warn("refresh token과 db에 있는 refresh token 불일치. 사용자: {}", username);
                 refreshTokenRepository.delete(storedToken);
-                throw new GlobalException(ErrorCode.TOKEN_MISMATCH, ("Refresh token mismatch."));
+                throw new GlobalException(ErrorCode.TOKEN_MISMATCH, ("refresh token 불일치"));
             }
             String newAccessToken = jwtTokenProvider.createNewAccessToken(refreshToken);
             return TokenResponseDto.builder()
@@ -194,10 +194,10 @@ public class AuthService {
     public void logout(String username) {
         try {
             refreshTokenRepository.deleteByUsername(username);
-            log.info("Refresh token deleted for user: {}", username);
+            log.info("refresh token 삭제: member [{}]", username);
         } catch (Exception e) {
-            log.error("Failed to logout user: {}", username, e);
-            throw new RuntimeException("Logout failed", e);
+            log.error("로그아웃 실패: member {}", username, e);
+            throw new RuntimeException("로그아웃 실패", e);
         }
     }
 

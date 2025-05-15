@@ -20,15 +20,15 @@ public class NotificationService {
         responseDto.setWantedVehicleNumber(wantedVehicleNumber);
         responseDto.setTaskId(taskId);
 
-        log.info("Attempting to send notification to ID: {}", memberId);
+        log.info("SSE 알림 보내기 시작: member [{}]", memberId);
         try {
             String eventName = "decision-alert";
             sseEmitterService.sendEventToPolice(memberId, eventName, responseDto);
 
-            log.info("Successfully sent event '{}' to ID: {} data: [{}]", eventName, memberId, responseDto);
+            log.info("SSE 이벤트 [{}] 알림 보내기 성공: member [{}]", eventName, memberId);
 
         } catch (Exception e) {
-            log.error("Failed to send event via SseEmitterService for ID={}: {}", memberId, e.getMessage());
+            log.error("SSE 알림 보내기 실패: member [{}]. 상세내용 [{}]", memberId, e.getMessage());
 
         }
     }

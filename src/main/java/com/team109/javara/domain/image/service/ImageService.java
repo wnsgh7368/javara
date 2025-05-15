@@ -26,6 +26,8 @@ public class ImageService {
 
     private final Path fileStorageLocation;
     private final ImageRepository imageRepository;
+    @Value("${spring.file.serverUrl}")
+    private String serverUrl;
 
     public ImageService(@Value("${spring.file.directory}") String fileDirectory, ImageRepository imageRepository) {
         this.fileStorageLocation = Paths.get(fileDirectory).toAbsolutePath().normalize();
@@ -110,7 +112,7 @@ public class ImageService {
         }
 
         // 프론트엔드에서 접근할 경로
-        String imageUrl = "http://localhost:8080/images/" + storedFileName;
+        String imageUrl = serverUrl + storedFileName;
 
 
         Image image = new Image();
