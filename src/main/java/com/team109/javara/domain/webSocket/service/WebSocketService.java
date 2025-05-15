@@ -54,28 +54,26 @@ public class WebSocketService {
     private final CommandService commandService;
 
 
-    /** 디바이스 최초 연결 시 초기 상태 푸시 */
+    //디바이스 최초 연결 시 초기 상태 알림
     public void initializeMemberStatus(String deviceId) {
-        log.info("▶ init status for {}", deviceId);
+        log.info("[Websocket] [init] 엣지디바이스: [{}]", deviceId);
         messagingTemplate.convertAndSend("/topic/" + deviceId,
                 Map.of("memberStatus", "INITIALIZED"));
     }
 
-    /** 위치 처리 후 ACK 푸시 */
+    // 위치 처리 후 응답
     public void processLocation(String deviceId, DeviceLocationDto deviceLocationDto) {
         SessionCommand stopCommand = new SessionCommand();
         try {
-            log.info("▶ process location for {}", deviceLocationDto.getEdgeDeviceId());
-            // TODO: DB 저장/비즈니스 로직
-
             if (deviceLocationDto.getLatitude() == null || deviceLocationDto.getLongitude() == null) {
-                log.warn("Location data missing for device [{}]", deviceId);
+                log.warn("위치 정보가 없습니다: 엣지디바이스 [{}]", deviceId);
                 return;
             }
             Optional<Member> memberOptional = memberRepository.findByEdgeDeviceId(deviceId);
             if (memberOptional.isEmpty()) {
-                log.warn("Device [{}] connected via WebSocket, but no matching member found.", deviceId);
-                // Maybe send a configuration error message back?
+                log.warn("엣지디바이스 [{}]가 연결했지만, 맴버를 찾을 수 없습니다.", deviceId);
+                stopCommand.setCommand("stop");
+                commandService.sendCommandToDevice(deviceId, stopCommand);
                 return;
             }
 
@@ -87,11 +85,9 @@ public class WebSocketService {
             BigDecimal latitude = deviceLocationDto.getLatitude();
             BigDecimal longitude = deviceLocationDto.getLongitude();
             Long wantedVehicleId = deviceLocationDto.getWantedVehicleId();
-            log.info("Processing location for member [{}], role [{}], status [{}], lat [{}], lon [{}], wantedId [{}] from device [{}]",
-                    memberId, memberRole, memberStatus, latitude, longitude, wantedVehicleId, deviceId);
+            log.info("[Websocket] 위치 저장 시작: member [{}], role [{}], status [{}], lat [{}], lon [{}], wantedVehicleId [{}], deviceId [{}]", memberId, memberRole, memberStatus, latitude, longitude, wantedVehicleId, deviceId);
 
-            // 3. 데이터 저장 분기 (Logic copied from MqttHandler.handleMessage)
-            // (Make sure Role, MemberStatus enums are correctly imported/defined)
+            // 3. 데이터 저장 분기
             if (memberRole == Role.USER && wantedVehicleId != null) {
                 log.info("Role [USER] 수배차량 [{}]. WantedVehicleLocation에 저장",wantedVehicleId);
                 saveWantedVehicleLocation(latitude, longitude, member.getReporterName(), wantedVehicleId, memberId, deviceId);
@@ -104,23 +100,20 @@ public class WebSocketService {
                     saveMemberLocation(member, latitude, longitude, memberId, deviceId);
                 } else {
                     stopCommand.setCommand("stop");
-                    log.warn("POLICE location received but conditions not met for saving. Role: {}, Status: {}, WantedVehicleId: {}, Device: {}",
+                    log.warn("경찰 위치를 받았지만 처리가 불가능 합니다. Role: [{}], Status: [{}], WantedVehicleId: [{}], Device: [{}]",
                             memberRole, memberStatus, wantedVehicleId, deviceId);
                 }
             } else {
                 stopCommand.setCommand("stop");
-                log.warn("Location received from non-USER/non-POLICE role or USER without wantedVehicleId. Ignoring. Role: {}, Device: {}",
-                        memberRole, deviceId);
+                log.warn("위치를 admin으로 부터 받았습니다. 혹은 wantedVehicleId이 없습니다. Role: {}, Device: {}", memberRole, deviceId);
             }
         }
 
-        catch (
-         GlobalException e) { // Catch specific exceptions
-        log.error("Business logic error processing location for device [{}]: {}", deviceId, e.getMessage());
-        // Handle specific errors, maybe send error message back
-    }
+        catch (GlobalException e) {
+        log.error("에러 deviceId [{}] [{}]", deviceId, e.getMessage());
+        }
         catch (Exception e) {
-        log.error("Unexpected error processing WebSocket message from device [{}].  Error: {}", deviceId, e.getMessage(), e);
+        log.error("웹소켓으로 부터 메시지를 받았지만 에러가 발생했습니다 deviceId [{}],  error {}", deviceId, e.getMessage(), e);
     }
 
     }
@@ -128,8 +121,7 @@ public class WebSocketService {
     private void saveWantedVehicleLocation(BigDecimal latitude, BigDecimal longitude, String reporterName, Long wantedVehicleId, Long memberId, String deviceId) {
         WantedVehicle wantedVehicle = wantedVehicleRepository.findById(wantedVehicleId)
                 .orElseThrow(() -> {
-                    log.error("WantedVehicle not found in DB with id [{}] reported by member [{}] (Device ID: {}). Cannot save location.",
-                            wantedVehicleId, memberId, deviceId);
+                    log.error("수배차량을 찾지 못했습니다 위치 저장이 불가능 합니다. wantedVehicleId [{}], member [{}], deviceId [{}]", wantedVehicleId, memberId, deviceId);
                     SessionCommand stopCommand = new SessionCommand();
                     stopCommand.setCommand("stop");
                     commandService.sendCommandToDevice(deviceId, stopCommand);
@@ -144,7 +136,7 @@ public class WebSocketService {
         wantedVehicleLocation.setWantedVehicle(wantedVehicle);
 
         wantedVehicleLocationRepository.save(wantedVehicleLocation);
-        log.info("Saved WantedVehicleLocation for vehicle [{}] reported by member [{}] ({})", wantedVehicleId, memberId, deviceId);
+        log.info("수배차량 위치 저장 성공! 수배차량: [{}] member: [{}] 엣지디바이스: [{}]", wantedVehicleId, memberId, deviceId);
     }
 
     private void saveMemberLocation(Member member, BigDecimal latitude, BigDecimal longitude, Long memberId, String deviceId) {
@@ -154,120 +146,7 @@ public class WebSocketService {
         newLocation.setLongitude(longitude);
 
         policeLocationRepository.save(newLocation);
-        log.info("Saved PoliceLocation for member [{}] ({})", memberId, deviceId);
+        log.info("경찰 위치 저장 성공: member: [{}] 엣지디바이스:[{}]", memberId, deviceId);
     }
-
-    //TODO 아래 삭제
-////////////////////////////////////////////////////////////////////
-
-    /** 멤버 상태 변경 시 내부에서 호출 */
-    public void updateMemberStatus(Long memberId , MemberStatus newStatus) {
-        Member member = memberRepository.findById(memberId).get();
-        String deviceId;
-
-        try{
-            deviceId = member.getEdgeDeviceId();
-            log.info("▶ update status {} -> {}", deviceId, newStatus);
-        } catch (NullPointerException e) {
-            throw new GlobalException(ErrorCode.MEMBER_NOT_FOUND, "사용자 못찾음 id: " + memberId);
-        }
-
-
-        Role role = member.getRole();
-
-        SessionCommand command = new SessionCommand();
-        if(role == Role.POLICE){
-            log.info("경찰임");
-            switch (newStatus) {
-                case ACTIVE:
-                    command.setCommand("active");
-                    break;
-                case TRACKING:
-                case NOT_AVAILABLE:
-                    command.setCommand("wanted");
-                    break;
-                default: // INACTIVE, OFFLINE etc.
-                    command.setCommand("stop");
-                    break;
-            }
-        }else if(role == Role.USER){
-            log.info("일반인임");
-            if (newStatus == MemberStatus.USER) {
-                command.setCommand("user");
-            }else{
-                command.setCommand("stop");
-            }
-        }
-
-        sendCommandToDevice(deviceId, command);
-    }
-
-    public void updateDeviceId(Long memberId, String newDeviceId) {
-        Member member = memberRepository.findById(memberId)
-            .orElseThrow(() -> new GlobalException(ErrorCode.MEMBER_NOT_FOUND, "사용자 못찾음 id: " + memberId));
-
-        String oldDeviceId = member.getEdgeDeviceId();
-        log.info("▶ update device ID {} -> {}", oldDeviceId, newDeviceId);
-
-        // 1. 기존 디바이스에 stop 명령 전송
-        if (oldDeviceId != null) {
-            SessionCommand stopCommand = new SessionCommand();
-            stopCommand.setCommand("stop");
-            sendCommandToDevice(oldDeviceId, stopCommand);
-            log.info("Sent stop command to old device {}", oldDeviceId);
-        }
-
-        // 2. member의 deviceId 업데이트 (MemberService에서 수행)
-
-        // 3. 새 디바이스에 현재 상태에 따른 명령 전송
-        MemberStatus currentStatus = member.getMemberStatus();
-        Role role = member.getRole();
-        
-        SessionCommand newCommand = new SessionCommand();
-        if (role == Role.POLICE) {
-            switch (currentStatus) {
-                case ACTIVE:
-                    newCommand.setCommand("active");
-                    break;
-                case TRACKING:
-                case NOT_AVAILABLE:
-                    newCommand.setCommand("wanted");
-                    break;
-                default:
-                    newCommand.setCommand("stop");
-                    break;
-            }
-        } else if (role == Role.USER) {
-            if (currentStatus == MemberStatus.USER) {
-                newCommand.setCommand("user");
-            } else {
-                newCommand.setCommand("stop");
-            }
-        }
-
-        sendCommandToDevice(newDeviceId, newCommand);
-        log.info("Sent initial command to new device {} with status {}", newDeviceId, currentStatus);
-    }
-
-    public void sendCommandToDevice(String deviceId, SessionCommand command) {
-        String sessionId = sessionRegistry.getSessionId(deviceId);
-        if (sessionId != null) {
-            messagingTemplate.convertAndSendToUser(sessionId, "/topic/device/command", command, createHeaders(sessionId)); //전송이 안되던 이유가 header가 없어서 https://puzzle-making.tistory.com/291
-            log.info("Sent command '{}' to device {} (session {})", command, deviceId, sessionId);
-
-        } else {
-            log.warn("No session found for device {}", deviceId);
-        }
-    }
-
-    private MessageHeaders createHeaders(String sessionId) {
-        SimpMessageHeaderAccessor headerAccessor = SimpMessageHeaderAccessor
-                .create(SimpMessageType.MESSAGE);
-        headerAccessor.setSessionId(sessionId);
-        headerAccessor.setLeaveMutable(true);
-        return headerAccessor.getMessageHeaders();
-
-    }
-
 
 }

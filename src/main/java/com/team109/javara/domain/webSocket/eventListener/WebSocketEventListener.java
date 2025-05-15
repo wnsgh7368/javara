@@ -40,12 +40,12 @@ public class WebSocketEventListener {
         if (deviceId != null && sessionId != null && !deviceId.isEmpty()) { // sessionId null 체크 추가
             sessionRegistry.add(sessionId, deviceId);
             // 로그 메시지 명확화
-            log.info("Device connected: {} (Session: {})", deviceId, sessionId);
+            log.info("엣지디바이스 연결: [{}] (세션: [{}])", deviceId, sessionId);
 
 
         } else {
             // 로그 메시지 명확화
-            log.warn("Device ID or Session ID not found on connect. Headers: {}. SessionId: {}", accessor.toNativeHeaderMap(), sessionId);
+            log.warn("엣지디바이스 id or 세션 id 못찾았습니다. Headers: {}. SessionId: {}", accessor.toNativeHeaderMap(), sessionId);
         }
     }
 
@@ -56,14 +56,13 @@ public class WebSocketEventListener {
         String userDestination = accessor.getFirstNativeHeader("destination"); // 클라이언트가 보낸 원본 destination
         String subscriptionId = accessor.getSubscriptionId();
 
-        log.debug("Session [{}] sent SUBSCRIBE. Native Destination [{}], SubscriptionId [{}]", sessionId, userDestination, subscriptionId);
+        log.debug("세션 [{}] [SUBSCRIBE] 메시지 보냈습니다. 도착지: [{}] 구독id: [{}]", sessionId, userDestination, subscriptionId);
 
         if (userDestination != null && userDestination.equals(COMMAND_SUBSCRIBE_DESTINATION)) {
             if (sessionId != null) {
                 String deviceId = sessionRegistry.getDeviceId(sessionId);
                 if (deviceId != null) {
-                    log.info("Device [{}] (Session [{}]) subscribed to command topic [{}]. 'start' command will be handled by @SubscribeMapping.",
-                            deviceId, sessionId, userDestination);
+                    log.info("엣지디바이스 [{}] (세션: [{}]) 명령 topic에 구독했습니다 [{}]", deviceId, sessionId, userDestination);
     
                     Member member = memberRepository.findByEdgeDeviceId(deviceId)
                             .orElseThrow(() -> new GlobalException(ErrorCode.DEVICE_NOT_FOUND));
@@ -77,13 +76,12 @@ public class WebSocketEventListener {
                         log.info("경찰 접속");
                     }
                 } else {
-                    log.warn("Cannot find deviceId for session [{}] on subscribe event to {}. Ensure SessionRegistry is populated.", sessionId, userDestination);
+                    log.warn("세션[{}]에서 엣지디바이스id 찾기 실패. 목적지: [{}]", sessionId, userDestination);
                 }
             } else {
-                log.warn("SessionId is null on subscribe event to {}", userDestination);
+                log.warn("목적지 [{}] 에서 세션이 null 입니다", userDestination);
             }
         }
-        // 다른 구독 목적지에 대한 처리가 있다면 여기에 추가
     }
 
     @EventListener
@@ -94,12 +92,12 @@ public class WebSocketEventListener {
             String deviceId = sessionRegistry.getDeviceId(sessionId);
             sessionRegistry.removeBySessionId(sessionId);
             if (deviceId != null) {
-                log.info("Device disconnected: {} (Session: {})", deviceId, sessionId);
+                log.info("엣지디바이스: [{}] [연결종료] (세션: {})", deviceId, sessionId);
             } else {
-                log.info("Session disconnected: {} (No associated deviceId found or already removed)", sessionId);
+                log.info("세션 연결 종료. 세션 [{}]", sessionId);
             }
         } else {
-            log.warn("SessionId is null on disconnect event.");
+            log.warn("세션이 null 입니다");
         }
     }
 

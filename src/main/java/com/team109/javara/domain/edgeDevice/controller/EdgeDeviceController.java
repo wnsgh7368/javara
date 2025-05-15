@@ -51,7 +51,7 @@ public class EdgeDeviceController {
     ){
         Member member = memberRepository.findByEdgeDeviceId(deviceId).orElseThrow(()-> new GlobalException(ErrorCode.MEMBER_NOT_FOUND));
         WantedVehicle wantedVehicle = wantedVehicleRepository.findByWantedVehicleNumber(wantedVehicleNumber).orElseThrow(()-> new GlobalException(ErrorCode.VEHICLE_NOT_FOUND));
-        //TODO 수배중이 아닌거 따로 서비스로 만들기
+
         if(wantedVehicle.getWantedVehicleStatus() != WantedVehicleStatus.WANTED){
             return BaseResponse.fail("수배중이 아닙니다", HttpStatus.CONFLICT);
         }
@@ -98,18 +98,15 @@ public class EdgeDeviceController {
     @Operation(summary = "경찰 순찰모드", description = "경찰 순찰모드입니다.")
     @PostMapping(value = "/app/police/{status}")
     public BaseResponse<MemberStatus> patrolMode(@PathVariable String status, @AuthenticationPrincipal UserDetails userDetails) {
-        //로그인 정보로  member 가져옴
         Member member = memberService.getCurrentMemberPolice(userDetails);
-        //끝
 
         // status 대문자로 바꿔줌
         MemberStatus memberStatus = MemberStatus.from(status);
 
-
         try{
             log.info("id {} memberStatus {} ", member.getId(), memberStatus);
             memberService.updateMemberStatus(member, memberStatus);
-            log.info(" wsTestService.updatePoliceStatus");
+            log.info("updatePoliceStatus");
         }catch (NullPointerException e){
             throw new GlobalException(ErrorCode.DEVICE_NOT_FOUND);
         }
@@ -131,7 +128,7 @@ public class EdgeDeviceController {
         try{
             log.info("id {} memberStatus {} ", member.getId(), memberStatus);
             memberService.updateMemberStatus(member, memberStatus);
-            log.info(" wsTestService.updatePoliceStatus");
+            log.info("updateMemberStatus");
         }catch (NullPointerException e){
             throw new GlobalException(ErrorCode.DEVICE_NOT_FOUND);
         }
