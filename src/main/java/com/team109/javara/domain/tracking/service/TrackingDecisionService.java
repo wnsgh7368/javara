@@ -287,7 +287,7 @@ public class TrackingDecisionService {
 //            }
 
 
-            memberService.updateMemberStatus(CurrentPolice, MemberStatus.ACTIVE);
+           // memberService.updateMemberStatus(CurrentPolice, MemberStatus.ACTIVE);
 
         } else {
             throw new GlobalException(ErrorCode.INVALID_INPUT_VALUE, "Decision값은 enum만 가능합니다.");
