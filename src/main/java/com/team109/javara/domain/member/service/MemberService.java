@@ -70,7 +70,7 @@ public class MemberService {
         }
 
         if (member.getMemberStatus() == newStatus) {
-            log.info("Member [{}] already has status [{}]. No update needed.", memberId, newStatus);
+            log.info("Member [{}] 현재 상태와 같음 newStatus [{}].", memberId, newStatus);
             throw new GlobalException(ErrorCode.DUPLICATE_STATUS);
         }
 
@@ -106,7 +106,7 @@ public class MemberService {
         member.setMemberStatus(newStatus);
         memberRepository.save(member);
 
-        log.info("Update memberStatus [{}] status [{}] to [{}].", memberId, oldStatus, newStatus);
+        log.info("Update member [{}] status old [{}] -> new [{}].", memberId, oldStatus, newStatus);
         commandService.sendCommandToDevice(deviceId, command);
     }
 
@@ -121,7 +121,7 @@ public class MemberService {
 
         // 1. 상태 변경이 없으면 종료
         if (member.getEdgeDeviceId() == newEdgeDeviceId) {
-            log.info("Member의 [{}] edgeDeviceId 같음 [{}]. No update needed.", memberId, newEdgeDeviceId);
+            log.info("Member의 [{}] edgeDeviceId 같음 [{}].", memberId, newEdgeDeviceId);
             throw new GlobalException(ErrorCode.DUPLICATE_EDGE_DEVICE_ID);
         }
         // 2. 중복 엣지디바이스 제거
@@ -135,7 +135,7 @@ public class MemberService {
             SessionCommand stopCommand = new SessionCommand();
             stopCommand.setCommand("stop");
             commandService.sendCommandToDevice(oldDeviceId, stopCommand);
-            log.info("Sent [stop] command to an old device {}", oldDeviceId);
+            log.info("Sent [stop] command -> old device {}", oldDeviceId);
         }
 
         // 3. 새 디바이스에 현재 상태에 따른 명령 전송
@@ -167,7 +167,7 @@ public class MemberService {
 
         //5. 새로운 엣지 디바이스한테 메시지 모냄
         commandService.sendCommandToDevice(newEdgeDeviceId, newCommand);
-        log.info("Sent command to new device [{}] with status [{}]", newEdgeDeviceId, currentStatus);
+        log.info("Sent [{}] command -> new device [{}] status [{}]", newCommand, newEdgeDeviceId, currentStatus);
     }
 
 
