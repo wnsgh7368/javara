@@ -14,6 +14,7 @@ import com.team109.javara.domain.webSocket.service.WebSocketService;
 import com.team109.javara.global.common.response.BaseResponse;
 import com.team109.javara.global.common.exception.ErrorCode;
 import com.team109.javara.global.common.exception.GlobalException;
+import com.team109.javara.global.sse.service.NotificationService;
 import com.team109.javara.global.sse.service.SseEmitterService;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.transaction.Transactional;
@@ -41,7 +42,7 @@ public class test {
     private final SseEmitterService sseEmitterService;
     private final WantedVehicleRepository wantedVehicleRepository;
     private final ImageService imageService;
-
+    private final NotificationService notificationService;
     @Operation(summary = "이미지 업로드 테스트")
     @PostMapping("/upload")
     public ResponseEntity<ImageResponse> uploadImage(
@@ -74,11 +75,21 @@ public class test {
                     .body(new ImageResponse(null, null));
         }
     }
+    @Operation(summary = "sse로 메시지 보내기 테스트 컨트롤러")
+    @PostMapping(value = "/sse/send")
+    public void sendSse(@RequestParam Long memberId,
+                                              @RequestParam String wantedVehicleNumber,
+                                              @RequestParam Long taskId){
 
-    @Operation(summary = "테스트용 이거 사용")
+        notificationService.notifyForTaskDecision(memberId, wantedVehicleNumber ,taskId);
+
+
+    }
+
+
+    @Operation(summary = "이건 작동 안함 이거 사용")
     @GetMapping(value = "/sse/connect/{id}", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public ResponseEntity<SseEmitter> connectTest(@PathVariable Long id) {
-
         try {
             SseEmitter emitter = sseEmitterService.createEmitter(id);
             log.info("SSE emitter created successfully for policeId: {}", id);
