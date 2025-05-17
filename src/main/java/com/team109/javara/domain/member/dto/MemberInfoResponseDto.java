@@ -17,7 +17,7 @@ public class MemberInfoResponseDto {
         private String gender; // String으로 표시
         private String role; // Role Enum의 DisplayName 또는 Name 사용
         private String status;
-        private BigDecimal penaltyPoints;
+        private Double penaltyPoints;
         private String createdAt;
         private String edgeDeviceId;
 

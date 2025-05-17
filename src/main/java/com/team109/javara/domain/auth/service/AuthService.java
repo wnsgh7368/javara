@@ -175,7 +175,7 @@ public class AuthService {
                 .gender(signupRequestDto.getGender())
                 .role(memberRole)
                 .memberStatus(MemberStatus.INACTIVE)
-                .penaltyPoints(BigDecimal.ZERO)
+                .penaltyPoints(0.0)
                 .policeId(policeId)
                 .createdAt(LocalDateTime.now())
                 .build();
