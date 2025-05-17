@@ -76,6 +76,9 @@ public class EdgeDeviceController {
                 return BaseResponse.fail("Task 상태가 ACTIVE 일떄만 가능합니다.", HttpStatus.BAD_REQUEST);
             }
         }
+        if(member.getRole()==Role.USER){
+            member.reducePenalty(member);
+        }
 
         return BaseResponse.success("수배차량입니다", responseDto);
     }
