@@ -19,15 +19,13 @@ import org.springframework.web.socket.messaging.SessionDisconnectEvent;
 import org.springframework.web.socket.messaging.SessionSubscribeEvent;
 
 @Component
-@RequiredArgsConstructor // final 필드를 위한 생성자 자동 생성
+@RequiredArgsConstructor
 @Slf4j
 public class WebSocketEventListener {
 
-    // final 로 선언하여 생성자 주입 사용 (권장)
     private final SessionRegistry sessionRegistry;
     private final WebSocketService WebSocketService;
 
-    // 구독 목적지 경로 상수화 (선택 사항이지만 권장)
     private static final String COMMAND_SUBSCRIBE_DESTINATION = "/user/topic/device/command";
     private final MemberRepository memberRepository;
 
@@ -39,12 +37,10 @@ public class WebSocketEventListener {
 
         if (deviceId != null && sessionId != null && !deviceId.isEmpty()) { // sessionId null 체크 추가
             sessionRegistry.add(sessionId, deviceId);
-            // 로그 메시지 명확화
             log.info("엣지디바이스 연결: [{}] (세션: [{}])", deviceId, sessionId);
 
 
         } else {
-            // 로그 메시지 명확화
             log.warn("엣지디바이스 id or 세션 id 못찾았습니다. Headers: {}. SessionId: {}", accessor.toNativeHeaderMap(), sessionId);
         }
     }

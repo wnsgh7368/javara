@@ -70,7 +70,7 @@ public class ImageService {
         }
 
         // 프론트엔드에서 접근할 경로
-        String imageUrl = "http://localhost:8080/images/" + storedFileName;
+        String imageUrl = serverUrl + storedFileName;
 
 
         Image image = new Image();
