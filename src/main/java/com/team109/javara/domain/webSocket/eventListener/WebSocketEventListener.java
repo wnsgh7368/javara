@@ -29,7 +29,7 @@ public class WebSocketEventListener {
 
     private static final String COMMAND_SUBSCRIBE_DESTINATION = "/user/topic/device/command";
     private final MemberRepository memberRepository;
-    private SessionConnections sessionConnections;
+    private final SessionConnections sessionConnections;
 
     @EventListener
     public void handleConnect(SessionConnectEvent event) {
@@ -39,12 +39,11 @@ public class WebSocketEventListener {
 
         if (deviceId != null && sessionId != null && !deviceId.isEmpty()) { // sessionId null 체크 추가
             sessionRegistry.add(sessionId, deviceId);
-            log.info("엣지디바이스 연결: [{}] (세션: [{}])", deviceId, sessionId);
+            log.info("[Websocket] 엣지디바이스 연결: [{}] (세션: [{}])", deviceId, sessionId);
 
-            sessionConnections.add(sessionId);
 
         } else {
-            log.warn("엣지디바이스 id or 세션 id 못찾았습니다. Headers: {}. SessionId: {}", accessor.toNativeHeaderMap(), sessionId);
+            log.warn("[Websocket] 엣지디바이스 id or 세션 id 못찾았습니다. Headers: {}. SessionId: {}", accessor.toNativeHeaderMap(), sessionId);
         }
     }
 
@@ -55,13 +54,13 @@ public class WebSocketEventListener {
         String userDestination = accessor.getFirstNativeHeader("destination"); // 클라이언트가 보낸 원본 destination
         String subscriptionId = accessor.getSubscriptionId();
 
-        log.debug("세션 [{}] [SUBSCRIBE] 메시지 보냈습니다. 도착지: [{}] 구독id: [{}]", sessionId, userDestination, subscriptionId);
+        log.info("[Websocket] 세션 [{}] [SUBSCRIBE] 메시지 보냈습니다. 도착지: [{}] 구독id: [{}]", sessionId, userDestination, subscriptionId);
 
         if (userDestination != null && userDestination.equals(COMMAND_SUBSCRIBE_DESTINATION)) {
             if (sessionId != null) {
                 String deviceId = sessionRegistry.getDeviceId(sessionId);
                 if (deviceId != null) {
-                    log.info("엣지디바이스 [{}] (세션: [{}]) 명령 topic에 구독했습니다 [{}]", deviceId, sessionId, userDestination);
+                    log.info("[Websocket] 엣지디바이스 [{}] (세션: [{}]) 명령 topic에 구독했습니다 [{}]", deviceId, sessionId, userDestination);
     
                     Member member = memberRepository.findByEdgeDeviceId(deviceId)
                             .orElseThrow(() -> new GlobalException(ErrorCode.DEVICE_NOT_FOUND));
@@ -69,16 +68,18 @@ public class WebSocketEventListener {
                     SessionCommand startCommand = new SessionCommand();
                     if(member.getRole() == Role.USER){
                         startCommand.setCommand("user");
-                        log.info("일반 시민 접속");
+                        log.info("[Websocket] 일반 시민 접속");
                     }else {
                         startCommand.setCommand("start");
-                        log.info("경찰 접속");
+                        log.info("[Websocket] 경찰 접속");
                     }
+
+                    sessionConnections.add(sessionId);
                 } else {
-                    log.warn("세션[{}]에서 엣지디바이스id 찾기 실패. 목적지: [{}]", sessionId, userDestination);
+                    log.warn("[Websocket] 세션[{}]에서 엣지디바이스id 찾기 실패. 목적지: [{}]", sessionId, userDestination);
                 }
             } else {
-                log.warn("목적지 [{}] 에서 세션이 null 입니다", userDestination);
+                log.warn("[Websocket] 목적지 [{}] 에서 세션이 null 입니다", userDestination);
             }
         }
     }
@@ -91,14 +92,14 @@ public class WebSocketEventListener {
             String deviceId = sessionRegistry.getDeviceId(sessionId);
             sessionRegistry.removeBySessionId(sessionId);
             if (deviceId != null) {
-                log.info("엣지디바이스: [{}] [연결종료] (세션: {})", deviceId, sessionId);
+                log.info("[Websocket] 엣지디바이스: [{}] [연결종료] (세션: {})", deviceId, sessionId);
             } else {
-                log.info("세션 연결 종료. 세션 [{}]", sessionId);
+                log.info("[Websocket] 세션 연결 종료. 세션 [{}]", sessionId);
             }
 
             sessionConnections.remove(sessionId);
         } else {
-            log.warn("세션이 null 입니다");
+            log.warn("[Websocket] 세션이 null 입니다");
         }
     }
 

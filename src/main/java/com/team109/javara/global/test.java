@@ -8,7 +8,11 @@ import com.team109.javara.domain.member.entity.enums.MemberStatus;
 import com.team109.javara.domain.member.entity.enums.Role;
 import com.team109.javara.domain.member.repository.MemberRepository;
 import com.team109.javara.domain.member.service.MemberService;
+import com.team109.javara.domain.task.entity.Task;
+import com.team109.javara.domain.task.entity.enums.TaskStatus;
+import com.team109.javara.domain.task.repository.TaskRepository;
 import com.team109.javara.domain.vehicle.entity.WantedVehicle;
+import com.team109.javara.domain.vehicle.entity.enums.WantedVehicleStatus;
 import com.team109.javara.domain.vehicle.repository.WantedVehicleRepository;
 import com.team109.javara.domain.webSocket.service.WebSocketService;
 import com.team109.javara.global.common.response.BaseResponse;
@@ -48,7 +52,7 @@ public class test {
     private final WantedVehicleRepository wantedVehicleRepository;
     private final ImageService imageService;
     private final NotificationService notificationService;
-
+    private final TaskRepository taskRepository;
 
         @Autowired
         private DataSource dataSource;
@@ -123,7 +127,18 @@ public class test {
 
 
     }
-
+    @Transactional
+    @Operation(summary = "특정 task assigned 로 바꾸기")
+    @PostMapping(value = "/task/assigned")
+    public void changeTask(@RequestParam String wantedVehicleNumber,
+                        @RequestParam Long taskId){
+            Task task = taskRepository.findById(taskId).orElseThrow();
+            task.setTaskStatus(TaskStatus.ASSIGNED);
+            WantedVehicle wantedVehicle = wantedVehicleRepository.findByWantedVehicleNumber(wantedVehicleNumber).orElseThrow();
+            wantedVehicle.setWantedVehicleStatus(WantedVehicleStatus.TRACKING);
+            taskRepository.save(task);
+            wantedVehicleRepository.save(wantedVehicle);
+        }
 
     @Operation(summary = "이건 작동 안함 이거 사용")
     @GetMapping(value = "/sse/connect/{id}", produces = MediaType.TEXT_EVENT_STREAM_VALUE)

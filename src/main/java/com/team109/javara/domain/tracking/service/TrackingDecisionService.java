@@ -89,7 +89,8 @@ public class TrackingDecisionService {
             }
             // 이미  수락한 임무에 또 수락 요청이 온 경우 무시
             log.warn("Task [{}]는 member [{}]가 이미  [ACCEPTED] 했습니다", task.getTaskId(), memberId);
-            return;
+            throw new GlobalException(ErrorCode.TASK_ALREADY_ACCEPTED);
+
         }
 
 
