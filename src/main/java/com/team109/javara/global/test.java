@@ -102,6 +102,20 @@ public class test {
                     .body(new ImageResponse(null, null));
         }
     }
+    @Operation(summary = "특정 패널티 내리기")
+    @PostMapping(value = "/reducePenalty")
+    public void reducePenalty(@RequestParam Long memberId){
+            Member member = memberRepository.findById(memberId).orElseThrow(()-> new GlobalException(ErrorCode.MEMBER_NOT_FOUND));
+            if (member != null) {
+                log.info("특정 패널티 내리기");
+                member.reducePenalty(member);
+                memberRepository.save(member);
+            }
+            log.info("맴버 패널티 {}",member.getPenaltyPoints());
+
+
+
+    }
     @Operation(summary = "sse로 메시지 보내기 테스트 컨트롤러")
     @PostMapping(value = "/sse/send")
     public void sendSse(@RequestParam Long memberId,

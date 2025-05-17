@@ -66,7 +66,7 @@ public class Member implements UserDetails {
     @Column(name = "member_status",nullable = true)
     private MemberStatus memberStatus; //순찰상태
 
-    @Column(precision = 5, scale = 2)
+    @Column(columnDefinition = "DOUBLE")
     private Double penaltyPoints = 0.0;
 
     @CreationTimestamp

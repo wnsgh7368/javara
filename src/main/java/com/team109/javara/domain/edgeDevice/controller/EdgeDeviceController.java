@@ -78,6 +78,7 @@ public class EdgeDeviceController {
         }
         if(member.getRole()==Role.USER){
             member.reducePenalty(member);
+            memberRepository.save(member);
         }
 
         return BaseResponse.success("수배차량입니다", responseDto);
