@@ -3,6 +3,7 @@ package com.team109.javara.domain.webSocket.eventListener;
 import com.team109.javara.domain.member.entity.Member;
 import com.team109.javara.domain.member.entity.enums.Role;
 import com.team109.javara.domain.member.repository.MemberRepository;
+import com.team109.javara.domain.webSocket.component.SessionConnections;
 import com.team109.javara.domain.webSocket.dto.SessionCommand; // SessionCommand 임포트 추가
 import com.team109.javara.domain.webSocket.registry.SessionRegistry;
 import com.team109.javara.domain.webSocket.service.WebSocketService;
@@ -28,6 +29,7 @@ public class WebSocketEventListener {
 
     private static final String COMMAND_SUBSCRIBE_DESTINATION = "/user/topic/device/command";
     private final MemberRepository memberRepository;
+    private SessionConnections sessionConnections;
 
     @EventListener
     public void handleConnect(SessionConnectEvent event) {
@@ -39,6 +41,7 @@ public class WebSocketEventListener {
             sessionRegistry.add(sessionId, deviceId);
             log.info("엣지디바이스 연결: [{}] (세션: [{}])", deviceId, sessionId);
 
+            sessionConnections.add(sessionId);
 
         } else {
             log.warn("엣지디바이스 id or 세션 id 못찾았습니다. Headers: {}. SessionId: {}", accessor.toNativeHeaderMap(), sessionId);
@@ -92,6 +95,8 @@ public class WebSocketEventListener {
             } else {
                 log.info("세션 연결 종료. 세션 [{}]", sessionId);
             }
+
+            sessionConnections.remove(sessionId);
         } else {
             log.warn("세션이 null 입니다");
         }
