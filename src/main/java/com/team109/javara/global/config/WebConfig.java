@@ -13,8 +13,7 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        // /images/** 요청 → 실제 파일 시스템의 경로로 매핑
         registry.addResourceHandler("/images/**")
-                .addResourceLocations("file:" + fileDirectory); // 꼭 끝에 슬래시 `/` 붙이기
+                .addResourceLocations("file:" + fileDirectory);
     }
 }

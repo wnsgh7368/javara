@@ -1,8 +1,6 @@
 package com.team109.javara.domain.edgeDevice.controller;
 
 import com.team109.javara.domain.edgeDevice.dto.VerificationResponseDto;
-import com.team109.javara.domain.image.dto.ImageResponse;
-import com.team109.javara.domain.image.entity.Image;
 import com.team109.javara.domain.image.service.ImageService;
 import com.team109.javara.domain.member.entity.Member;
 import com.team109.javara.domain.member.entity.enums.MemberStatus;
@@ -11,7 +9,6 @@ import com.team109.javara.domain.member.repository.MemberRepository;
 import com.team109.javara.domain.member.service.MemberService;
 import com.team109.javara.domain.tracking.service.TrackingDecisionService;
 import com.team109.javara.domain.vehicle.dto.EdgeDeviceWantedVehicleResponseDto;
-import com.team109.javara.domain.vehicle.dto.WantedVehicleResponseDto;
 import com.team109.javara.domain.vehicle.entity.WantedVehicle;
 import com.team109.javara.domain.vehicle.entity.enums.WantedVehicleStatus;
 import com.team109.javara.domain.vehicle.repository.WantedVehicleRepository;
@@ -22,7 +19,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
@@ -41,6 +37,7 @@ public class EdgeDeviceController {
     private final ImageService imageService;
     private final WantedVehicleRepository wantedVehicleRepository;
     private final TrackingDecisionService trackingDecisionService;
+
     // edgeDevice <-> server
     //TODO 검증 밑, 내장 db 업데이트
     @Operation(summary = "[엣지디바이스 전용] 수배차량 검증")

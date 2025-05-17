@@ -74,12 +74,10 @@ public class test {
     @PostMapping("/upload")
     public ResponseEntity<ImageResponse> uploadImage(
             @RequestParam("file") MultipartFile file,
-            @RequestParam(value = "memberId", required = false) Long memberId, // memberId는 선택적일 수 있음
-            @RequestParam("wantedVehicleId") Long wantedVehicleId) { // wantedVehicleId는 필수라고 가정
+            @RequestParam(value = "memberId", required = false) Long memberId,
+            @RequestParam("wantedVehicleId") Long wantedVehicleId) {
 
         try {
-            // memberId나 wantedVehicleId를 사용하여 실제 Member, WantedVehicle 엔티티를 조회
-            // 실제로는 ID만 넘기는 것보다, 인증된 사용자 정보를 활용하거나 다른 DTO로 받을 수 있음
             Member member = null;
             if (memberId != null) {
                 member = memberRepository.findById(memberId)
@@ -93,11 +91,10 @@ public class test {
 
             ImageResponse response = new ImageResponse(
                     savedImage.getImageId(),
-                    savedImage.getImageUrl() // 프론트에서 사용할 URL
+                    savedImage.getImageUrl()
             );
             return ResponseEntity.status(HttpStatus.CREATED).body(response);
         } catch (RuntimeException e) {
-            // 간단한 예외 처리, 실제로는 더 상세한 예외 처리 필요
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(new ImageResponse(null, null));
         }

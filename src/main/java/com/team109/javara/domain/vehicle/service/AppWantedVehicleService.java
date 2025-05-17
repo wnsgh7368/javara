@@ -4,7 +4,6 @@ import com.team109.javara.domain.member.entity.enums.Role;
 import com.team109.javara.domain.task.service.TaskService;
 import com.team109.javara.domain.vehicle.dto.*;
 import com.team109.javara.domain.vehicle.entity.WantedVehicle;
-import com.team109.javara.domain.vehicle.entity.enums.WantedVehicleStatus;
 import com.team109.javara.domain.vehicle.repository.WantedVehicleRepository;
 import com.team109.javara.global.common.exception.ErrorCode;
 import com.team109.javara.global.common.exception.GlobalException;
@@ -63,7 +62,7 @@ public class AppWantedVehicleService {
         List<WantedVehicle> vehicles;
         log.info("getDetection 시작 [{}], [{}]",reporterName,role);
 
-        //경찰일 경우에 모든 정보 줌
+        // 경찰일 경우에 모든 정보 줌
         if (role == Role.POLICE) {
             vehicles = wantedVehicleRepository.findByLocations_ReporterName(reporterName);
             log.info("나 [{}] 발견한 차량들 {}", reporterName, vehicles);
