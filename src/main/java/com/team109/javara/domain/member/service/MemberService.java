@@ -69,10 +69,10 @@ public class MemberService {
             throw new GlobalException(ErrorCode.DEVICE_NOT_FOUND, "디바이스id 못찾음: " + memberId);
         }
 
-        if (member.getMemberStatus() == newStatus) {
-            log.info("Member [{}] 현재 상태와 같음 newStatus [{}].", memberId, newStatus);
-            throw new GlobalException(ErrorCode.DUPLICATE_STATUS);
-        }
+//        if (member.getMemberStatus() == newStatus) {
+//            log.info("Member [{}] 현재 상태와 같음 newStatus [{}].", memberId, newStatus);
+//            throw new GlobalException(ErrorCode.DUPLICATE_STATUS);
+//        }
 
         SessionCommand command = new SessionCommand();
 

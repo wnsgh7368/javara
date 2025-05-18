@@ -60,7 +60,6 @@ public class AppWantedVehicleService {
     public List<WantedVehicleResponseDto> getDetection(String reporterName, Role role) {
         // meberid에 해당하면서 잡힌 목록 보여중
         List<WantedVehicle> vehicles;
-        log.info("getDetection 시작 [{}], [{}]",reporterName,role);
 
         // 경찰일 경우에 모든 정보 줌
         if (role == Role.POLICE) {

@@ -130,15 +130,32 @@ public class test {
     @Transactional
     @Operation(summary = "특정 task assigned 로 바꾸기")
     @PostMapping(value = "/task/assigned")
-    public void changeTask(@RequestParam String wantedVehicleNumber,
+    public void changeTask(@RequestParam Long memberId,
+            @RequestParam Long wantedVehicleId,
                         @RequestParam Long taskId){
             Task task = taskRepository.findById(taskId).orElseThrow();
             task.setTaskStatus(TaskStatus.ASSIGNED);
-            WantedVehicle wantedVehicle = wantedVehicleRepository.findByWantedVehicleNumber(wantedVehicleNumber).orElseThrow();
+            WantedVehicle wantedVehicle = wantedVehicleRepository.findById(wantedVehicleId).orElseThrow();
             wantedVehicle.setWantedVehicleStatus(WantedVehicleStatus.TRACKING);
             taskRepository.save(task);
             wantedVehicleRepository.save(wantedVehicle);
-        }
+
+        notificationService.notifyForTaskDecision(memberId, wantedVehicle.getWantedVehicleNumber(), task.getTaskId());
+        log.info("Task [{}] 상태 [ASSIGNED], 경찰한테 알림 보내기 성공 member [{}]", task.getTaskId(), memberId);
+
+    }
+    @Operation(summary = "특정 task assigned 로 바꾸기")
+    @PostMapping(value = "/task/changemember")
+    public void changeTaskMember(@RequestParam Long memberId,
+                           @RequestParam Long taskId){
+        Task task = taskRepository.findById(taskId).orElseThrow();
+        task.setAssignedMember(memberRepository.findById(memberId).orElseThrow());
+        taskRepository.save(task);
+
+        log.info("Task 변경 성공 member [{}]", memberId);
+
+    }
+
 
     @Operation(summary = "이건 작동 안함 이거 사용")
     @GetMapping(value = "/sse/connect/{id}", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
