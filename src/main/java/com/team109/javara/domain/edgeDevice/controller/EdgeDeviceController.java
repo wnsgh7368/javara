@@ -1,6 +1,7 @@
 package com.team109.javara.domain.edgeDevice.controller;
 
 import com.team109.javara.domain.edgeDevice.dto.VerificationResponseDto;
+import com.team109.javara.domain.event.event.EdgeDeviceEvent;
 import com.team109.javara.domain.image.service.ImageService;
 import com.team109.javara.domain.member.entity.Member;
 import com.team109.javara.domain.member.entity.enums.MemberStatus;
@@ -18,6 +19,7 @@ import com.team109.javara.global.common.response.BaseResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -37,6 +39,7 @@ public class EdgeDeviceController {
     private final ImageService imageService;
     private final WantedVehicleRepository wantedVehicleRepository;
     private final TrackingDecisionService trackingDecisionService;
+    private final ApplicationEventPublisher eventPublisher;
 
     // edgeDevice <-> server
     //TODO 검증 밑, 내장 db 업데이트
@@ -67,7 +70,9 @@ public class EdgeDeviceController {
         //경찰이면서 active 경우 알림 보내야함. 아니면 그냥 일반 시민같이 수배차량 위치만 전송
         if(member.getRole() == Role.POLICE && member.getMemberStatus() == MemberStatus.ACTIVE){
             try {
-                trackingDecisionService.initiateFirstTaskDecision(member.getEdgeDeviceId(), wantedVehicle.getWantedVehicleNumber());
+                //비동기로 실행
+                eventPublisher.publishEvent(new EdgeDeviceEvent(member.getEdgeDeviceId(), wantedVehicle.getWantedVehicleNumber()));
+                //trackingDecisionService.initiateFirstTaskDecision(member.getEdgeDeviceId(), wantedVehicle.getWantedVehicleNumber());
                 log.info("initiateFirstTaskDecision 처리 완료");
             }catch (Exception e){
                 return BaseResponse.fail("Task 상태가 ACTIVE 일떄만 가능합니다.", HttpStatus.BAD_REQUEST);
@@ -76,6 +81,7 @@ public class EdgeDeviceController {
         if(member.getRole()==Role.USER){
             member.reducePenalty(member);
             memberRepository.save(member);
+
         }
 
         return BaseResponse.success("수배차량입니다", responseDto);

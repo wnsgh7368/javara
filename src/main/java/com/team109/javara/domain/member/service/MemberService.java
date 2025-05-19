@@ -90,6 +90,7 @@ public class MemberService {
                     command.setCommand("stop");
                     break;
                 default:
+                    log.warn("부적절한 값 {}", newStatus);
                     throw new GlobalException(ErrorCode.INVALID_INPUT_VALUE);
             }
         }else if(role == Role.USER){
@@ -99,6 +100,7 @@ public class MemberService {
             }else if (newStatus == MemberStatus.INACTIVE) {
                 command.setCommand("stop");
             }else {
+                log.warn("부적절한 값 {}", newStatus);
                 throw new GlobalException(ErrorCode.INVALID_INPUT_VALUE);
             }
         }
@@ -110,7 +112,6 @@ public class MemberService {
         commandService.sendCommandToDevice(deviceId, command);
     }
 
-    //TODO: 엣지디바이스 중복 로직
     @Transactional
     public void updateEdgeDeviceId(Member member, String newEdgeDeviceId) {
         Long memberId = member.getId();

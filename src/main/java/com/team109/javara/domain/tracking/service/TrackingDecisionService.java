@@ -1,11 +1,16 @@
 package com.team109.javara.domain.tracking.service;
 
+
+
+
+import com.team109.javara.domain.event.service.AsyncDecisionService;
 import com.team109.javara.domain.location.service.PoliceFindService;
 import com.team109.javara.domain.member.entity.Member;
 import com.team109.javara.domain.member.entity.enums.MemberStatus;
 import com.team109.javara.domain.member.repository.MemberRepository;
 import com.team109.javara.domain.member.service.MemberService;
 import com.team109.javara.domain.task.entity.Task;
+import com.team109.javara.domain.event.event.TaskEvent;
 import com.team109.javara.domain.task.entity.enums.TaskStatus;
 import com.team109.javara.domain.task.repository.TaskRepository;
 import com.team109.javara.domain.task.service.TaskService;
@@ -19,9 +24,9 @@ import com.team109.javara.global.common.exception.GlobalException;
 import com.team109.javara.global.sse.service.NotificationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 
 import java.time.LocalDateTime;
 
@@ -36,7 +41,8 @@ public class TrackingDecisionService {
     private final WantedVehicleRepository wantedVehicleRepository;
     private final MemberService memberService;
     private final PoliceFindService policeFindService;
-
+    private final AsyncDecisionService asyncDecisionService;
+    private final ApplicationEventPublisher eventPublisher; //트랜잭션 끝나고 나서 이밴트 보내야함
     //엣지디바이스<->서버
     //경찰이 active 일때 수배차량 발견하고 최초 할당 시
     @Transactional
@@ -135,7 +141,9 @@ public class TrackingDecisionService {
                 memberService.updateMemberStatus(member, MemberStatus.NOT_AVAILABLE);
 
                 log.info("Task [{}] [REJECTED]: member [{}]. 다른 경찰관 찾기 시작", task.getTaskId(), memberId);
-                findAnotherPolice(task); // 다음 경찰 찾기, 여기에도 taskRepository.save(task); 들어가
+
+                eventPublisher.publishEvent(new TaskEvent(task.getTaskId(), wantedVehicle.getWantedVehicleId()));
+
             } else {
                 throw new GlobalException(ErrorCode.INVALID_TASK_STATUS_FOR_REJECTION);
             }
@@ -146,43 +154,44 @@ public class TrackingDecisionService {
 
     // 거절 후 다음 경찰에게 할당 시
     // [서버 주도 임무 할당]
-    private void findAnotherPolice(Task task) {
-        Member nextPolice = policeFindService.findNextAvailablePolice(task);
 
-        WantedVehicle wantedVehicle = wantedVehicleRepository.findByWantedVehicleNumber(task.getWantedVehicle().getWantedVehicleNumber())
-                .orElseThrow(() -> new GlobalException(ErrorCode.VEHICLE_NOT_FOUND));
-
-        // 찾으면
-        if (nextPolice != null) {
-            task.setTaskStatus(TaskStatus.ASSIGNED);
-            task.setAssignedMember(nextPolice); // 다음 경찰
-            task.setUpdatedAt(LocalDateTime.now());
-            taskRepository.save(task);
-
-            //수배차량 추적중
-            wantedVehicle.setWantedVehicleStatus(WantedVehicleStatus.TRACKING);
-            wantedVehicle.setUpdatedAt(LocalDateTime.now());
-            wantedVehicleRepository.save(wantedVehicle);
-
-            memberService.updateMemberStatus(nextPolice, MemberStatus.TRACKING);
-
-            notificationService.notifyForTaskDecision(nextPolice.getId(), task.getWantedVehicle().getWantedVehicleNumber() ,task.getTaskId());
-            log.info("Task [{}] [ASSIGNED] -> new Police [{}].", task.getTaskId(), nextPolice.getId());
-        } else {
-            task.setTaskStatus(TaskStatus.FAILED);
-            task.setAssignedMember(null);
-            task.setUpdatedAt(LocalDateTime.now());
-            // failed 처리 하는 이유 -> 일단 현재 추적이 불가능 -> 다음번에
-
-            //수배차량 추적중
-            wantedVehicle.setWantedVehicleStatus(WantedVehicleStatus.WANTED);
-            wantedVehicle.setUpdatedAt(LocalDateTime.now());
-            wantedVehicleRepository.save(wantedVehicle);
-
-            taskRepository.save(task);
-            log.warn("Task [{}] [REJECTED], Task [FAILED].", task.getTaskId());
-        }
-    }
+//    public void findAnotherPolice(Task task) {
+//        Member nextPolice = policeFindService.findNextAvailablePolice(task);
+//
+//        WantedVehicle wantedVehicle = wantedVehicleRepository.findByWantedVehicleNumber(task.getWantedVehicle().getWantedVehicleNumber())
+//                .orElseThrow(() -> new GlobalException(ErrorCode.VEHICLE_NOT_FOUND));
+//
+//        // 찾으면
+//        if (nextPolice != null) {
+//            task.setTaskStatus(TaskStatus.ASSIGNED);
+//            task.setAssignedMember(nextPolice); // 다음 경찰
+//            task.setUpdatedAt(LocalDateTime.now());
+//            taskRepository.save(task);
+//
+//            //수배차량 추적중
+//            wantedVehicle.setWantedVehicleStatus(WantedVehicleStatus.TRACKING);
+//            wantedVehicle.setUpdatedAt(LocalDateTime.now());
+//            wantedVehicleRepository.save(wantedVehicle);
+//
+//            memberService.updateMemberStatus(nextPolice, MemberStatus.TRACKING);
+//
+//            notificationService.notifyForTaskDecision(nextPolice.getId(), task.getWantedVehicle().getWantedVehicleNumber() ,task.getTaskId());
+//            log.info("Task [{}] [ASSIGNED] -> new Police [{}].", task.getTaskId(), nextPolice.getId());
+//        } else {
+//            task.setTaskStatus(TaskStatus.FAILED);
+//            task.setAssignedMember(null);
+//            task.setUpdatedAt(LocalDateTime.now());
+//            // failed 처리 하는 이유 -> 일단 현재 추적이 불가능 -> 다음번에
+//
+//            //수배차량 추적중
+//            wantedVehicle.setWantedVehicleStatus(WantedVehicleStatus.WANTED);
+//            wantedVehicle.setUpdatedAt(LocalDateTime.now());
+//            wantedVehicleRepository.save(wantedVehicle);
+//
+//            taskRepository.save(task);
+//            log.warn("Task [{}] [REJECTED], Task [FAILED].", task.getTaskId());
+//        }
+//    }
 
 
     @Transactional
@@ -194,7 +203,7 @@ public class TrackingDecisionService {
 
 
         Long reportingPoliceId = requestDto.getMemberId();
-
+        log.info("handleResultDecision시작 {} {} {} {}",reportingPoliceId,task.getTaskId(),wantedVehicle.getWantedVehicleId(), task.getTaskStatus());
 
         // 1. Task가 ACCEPTED 상태 검증
         if (task.getTaskStatus() != TaskStatus.ACCEPTED) {
@@ -209,7 +218,7 @@ public class TrackingDecisionService {
         }
 
         Member CurrentPolice = task.getAssignedMember();
-
+        log.info("result       wanted {}", wantedVehicle.getWantedVehicleId());
         // 임무 완료 COMPLETE
         if (requestDto.getDecision() == TrackingResultRequestDto.Decision.COMPLETED) {
             //임무 완료
@@ -246,7 +255,9 @@ public class TrackingDecisionService {
             // 싶패한 경찰의 상태를 ACTIVE로 변경
             memberService.updateMemberStatus(CurrentPolice, MemberStatus.ACTIVE);
 
-            findAnotherPolice(task);
+
+            eventPublisher.publishEvent(new TaskEvent(task.getTaskId(), wantedVehicle.getWantedVehicleId()));
+            //asyncDecisionService.findAnotherPolice(task);
 
 
 //            //밑에 중복되는거 바꿔야핟듯
@@ -289,6 +300,7 @@ public class TrackingDecisionService {
            // memberService.updateMemberStatus(CurrentPolice, MemberStatus.ACTIVE);
 
         } else {
+            log.warn("뭔가 오류 {} ",requestDto.getDecision());
             throw new GlobalException(ErrorCode.INVALID_INPUT_VALUE, "Decision값은 enum만 가능합니다.");
         }
     }
