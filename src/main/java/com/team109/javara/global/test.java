@@ -75,7 +75,7 @@ public class test {
 
 
     @Operation(summary = "이미지 업로드 테스트")
-    @PostMapping("/upload")
+    @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ImageResponse> uploadImage(
             @RequestParam("file") MultipartFile file,
             @RequestParam(value = "memberId", required = false) Long memberId,
