@@ -78,7 +78,7 @@ public class test {
     @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ImageResponse> uploadImage(
             @RequestParam("file") MultipartFile file,
-            @RequestParam(value = "memberId", required = false) Long memberId,
+            @RequestParam(value = "memberId") Long memberId,
             @RequestParam("wantedVehicleId") Long wantedVehicleId) {
 
         try {

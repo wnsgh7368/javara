@@ -26,8 +26,8 @@ public class ImageService {
 
     private final Path fileStorageLocation;
     private final ImageRepository imageRepository;
-    @Value("${spring.file.serverUrl}")
-    private String serverUrl;
+    @Value("${spring.file.serverImageUrl}")
+    private String serverImageUrl;
 
     public ImageService(@Value("${spring.file.directory}") String fileDirectory, ImageRepository imageRepository) {
         this.fileStorageLocation = Paths.get(fileDirectory).toAbsolutePath().normalize();
@@ -49,15 +49,17 @@ public class ImageService {
         }
 
         // 파일 확장자 추출
+        String fileName= "";
         String fileExtension = "";
         try {
+            fileName = originalFileName.substring(0, originalFileName.lastIndexOf("."));
             fileExtension = originalFileName.substring(originalFileName.lastIndexOf("."));
         } catch (Exception e) {
             fileExtension = "";
         }
 
         // 현재시간포함
-        String storedFileName = originalFileName + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmm")) + fileExtension;
+        String storedFileName = fileName + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmm")) + fileExtension;
 
         // 파일 저장 경로
         Path storedLocation = this.fileStorageLocation.resolve(storedFileName);
@@ -70,7 +72,7 @@ public class ImageService {
         }
 
         // 프론트엔드에서 접근할 경로
-        String imageUrl = serverUrl + storedFileName;
+        String imageUrl = serverImageUrl + storedFileName;
 
 
         Image image = new Image();
@@ -112,7 +114,7 @@ public class ImageService {
         }
 
         // 프론트엔드에서 접근할 경로
-        String imageUrl = serverUrl + storedFileName;
+        String imageUrl = serverImageUrl + storedFileName;
 
 
         Image image = new Image();
