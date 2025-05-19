@@ -74,35 +74,6 @@ public class test {
         }
 
 
-    @Operation(summary = "이미지 업로드 테스트")
-    @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<ImageResponse> uploadImage(
-            @RequestParam("file") MultipartFile file,
-            @RequestParam(value = "memberId") Long memberId,
-            @RequestParam("wantedVehicleId") Long wantedVehicleId) {
-
-        try {
-            Member member = null;
-            if (memberId != null) {
-                member = memberRepository.findById(memberId)
-                        .orElseThrow(() -> new RuntimeException("Member not found with id: " + memberId));
-            }
-
-            WantedVehicle wantedVehicle = wantedVehicleRepository.findById(wantedVehicleId)
-                    .orElseThrow(() -> new RuntimeException("WantedVehicle not found with id: " + wantedVehicleId));
-
-            Image savedImage = imageService.storeImage(file, member, wantedVehicle);
-
-            ImageResponse response = new ImageResponse(
-                    savedImage.getImageId(),
-                    savedImage.getImageUrl()
-            );
-            return ResponseEntity.status(HttpStatus.CREATED).body(response);
-        } catch (RuntimeException e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(new ImageResponse(null, null));
-        }
-    }
     @Operation(summary = "특정 패널티 내리기")
     @PostMapping(value = "/reducePenalty")
     public void reducePenalty(@RequestParam Long memberId){
