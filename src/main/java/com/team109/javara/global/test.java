@@ -7,7 +7,7 @@ import com.team109.javara.domain.member.entity.Member;
 import com.team109.javara.domain.member.entity.enums.MemberStatus;
 import com.team109.javara.domain.member.entity.enums.Role;
 import com.team109.javara.domain.member.repository.MemberRepository;
-import com.team109.javara.domain.member.service.MemberService;
+import com.team109.javara.domain.task.dto.taskAndWantedDto;
 import com.team109.javara.domain.task.entity.Task;
 import com.team109.javara.domain.task.entity.enums.TaskStatus;
 import com.team109.javara.domain.task.repository.TaskRepository;
@@ -22,7 +22,9 @@ import com.team109.javara.global.sse.service.NotificationService;
 import com.team109.javara.global.sse.service.SseEmitterService;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.transaction.Transactional;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -39,7 +41,9 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 @Slf4j
 @RestController
@@ -57,21 +61,8 @@ public class test {
         @Autowired
         private DataSource dataSource;
 
-        @DeleteMapping("/drop-column")
-        public ResponseEntity<String> dropColumn() {
-            String sql = "ALTER TABLE police_location DROP COLUMN member";
 
-            try (Connection conn = dataSource.getConnection();
-                 Statement stmt = conn.createStatement()) {
 
-                stmt.executeUpdate(sql);
-                return ResponseEntity.ok("Column dropped successfully.");
-            } catch (SQLException e) {
-                e.printStackTrace();
-                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                        .body("Failed to drop column: " + e.getMessage());
-            }
-        }
 
 
     @Operation(summary = "특정 패널티 내리기")
@@ -161,5 +152,12 @@ public class test {
     }
 
 
-
+    @Operation(summary = "sse 테스트할때 사용할 task와 수배차량 가져오기")
+    @GetMapping("taskAndWanted")
+    public BaseResponse<List<taskAndWantedDto>> getTaskAndWanted() {
+        List<Task> tasks = taskRepository.findAll();
+        List<taskAndWantedDto> dto = tasks.stream().map(taskAndWantedDto::from).toList();
+        return BaseResponse.success("task반환",dto);
+    }
 }
+
