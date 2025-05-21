@@ -28,7 +28,7 @@ public class ServerInitiatedTaskAssignmentScheduler {
     private final WantedVehicleLocationRepository wantedVehicleLocationRepository;
     private final PoliceFindService policeFindService;
     private final AsyncServerInitiatedEvent asyncServerInitiatedEvent;
-    @Async
+
     @Scheduled(fixedDelay = 1000 * 10) // 이전작업 끝난 후 10초마다
     public void ServerInitiatedTaskAssignmentSchedule(){
 
