@@ -24,6 +24,7 @@ public class MemberService {
     private final CommandService commandService;
 
     //맴버 검증
+    @Transactional(readOnly = true)
     public Member getCurrentMember(UserDetails userDetails) {
         if (userDetails == null) {
             throw new GlobalException(ErrorCode.AUTHENTICATION_FAILED);

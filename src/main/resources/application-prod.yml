@@ -15,6 +15,10 @@ spring:
     username: ${DB_USERNAME}  # 환경 변수로 설정
     password: ${DB_PASSWORD}  # 환경 변수로 설정
     driver-class-name: org.mariadb.jdbc.Driver
+    hikari:
+      maximum-pool-size: 20
+      leak-detection-threshold: 120000
+      connection-timeout: 60000
 
   jpa:
     hibernate:

@@ -17,7 +17,7 @@ import java.util.stream.Collectors;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
+
 public class AppWantedVehicleService {
     //TODO: 임무에 memberId 등록해야함!!!!!!!!!
 
