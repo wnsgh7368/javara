@@ -5,6 +5,7 @@ import com.team109.javara.domain.member.repository.MemberRepository;
 import com.team109.javara.domain.task.entity.Task;
 import com.team109.javara.domain.task.entity.enums.TaskStatus;
 import com.team109.javara.domain.task.repository.TaskRepository;
+import com.team109.javara.domain.vehicle.component.WantedSet;
 import com.team109.javara.global.common.exception.ErrorCode;
 import com.team109.javara.global.common.exception.GlobalException;
 import com.team109.javara.global.sse.service.NotificationService;
@@ -20,6 +21,7 @@ public class AsyncFirstTaskDecision {
     private final MemberRepository memberRepository;
     private final TaskRepository taskRepository;
     private final NotificationService notificationService;
+    private final WantedSet wantedSet;
 
     //엣지디바이스<->서버
     //경찰이 active 일때 수배차량 발견하고 최초 할당 시
@@ -37,6 +39,11 @@ public class AsyncFirstTaskDecision {
             //  경찰 앱으로 수락여부알림보냄 -> 현재는 경찰이 active 상태라 policeLocation에 저장중임, 수락 거절 후 wantedVehicleLocation에 저장됨, 하지만 일반인은 다름
             notificationService.notifyForTaskDecision(firstPoliceToAssign.getId(), wantedVehicleNumber, task.getTaskId());
             log.info("Task [{}] 상태 [ASSIGNED], 경찰한테 알림 보내기 성공 member [{}]", task.getTaskId(), firstPoliceToAssign);
+
+            if(wantedSet.contains(wantedVehicleNumber)){
+                wantedSet.remove(wantedVehicleNumber);
+            }
+
         }else {
             log.warn("task [{}]가 [active] 아닙니다", task.getTaskId());
             throw new RuntimeException();

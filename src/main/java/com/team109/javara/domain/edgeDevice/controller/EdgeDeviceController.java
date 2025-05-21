@@ -9,6 +9,7 @@ import com.team109.javara.domain.member.entity.enums.Role;
 import com.team109.javara.domain.member.repository.MemberRepository;
 import com.team109.javara.domain.member.service.MemberService;
 import com.team109.javara.domain.tracking.service.TrackingDecisionService;
+import com.team109.javara.domain.vehicle.component.WantedSet;
 import com.team109.javara.domain.vehicle.dto.EdgeDeviceWantedVehicleResponseDto;
 import com.team109.javara.domain.vehicle.entity.WantedVehicle;
 import com.team109.javara.domain.vehicle.entity.enums.WantedVehicleStatus;
@@ -39,8 +40,8 @@ public class EdgeDeviceController {
     private final MemberService memberService;
     private final ImageService imageService;
     private final WantedVehicleRepository wantedVehicleRepository;
-    private final TrackingDecisionService trackingDecisionService;
     private final ApplicationEventPublisher eventPublisher;
+    private final WantedSet wantedSet;
 
     // edgeDevice <-> server
     //TODO 검증 밑, 내장 db 업데이트
@@ -83,6 +84,7 @@ public class EdgeDeviceController {
             member.reducePenalty(member);
             memberRepository.save(member);
 
+            wantedSet.add(wantedVehicleNumber); // 서버 주도 임무 부여를 위해 수배차량 넣기
         }
 
         return BaseResponse.success("수배차량입니다", responseDto);
