@@ -44,7 +44,6 @@ public class EdgeDeviceController {
     private final WantedSet wantedSet;
 
     // edgeDevice <-> server
-    //TODO 검증 밑, 내장 db 업데이트
     @Operation(summary = "[엣지디바이스 전용] 수배차량 검증")
     @PostMapping(value = "/verification", consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     public BaseResponse<VerificationResponseDto> verify(@RequestParam("file") MultipartFile file,

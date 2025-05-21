@@ -117,8 +117,6 @@ public class TrackingDecisionService {
                 // member 상태 TRACKING
                 memberService.updateMemberStatus(member, MemberStatus.TRACKING);
 
-                // TODO: 수락 관련 로직
-
                 log.info("Task [{}] [ACCEPTED]: member [{}]", task.getTaskId(), memberId);
             } else {
                 throw new GlobalException(ErrorCode.INVALID_TASK_STATUS_FOR_ACCEPTANCE);

@@ -48,7 +48,7 @@ public class SseEmitterService {
             sseConnections.remove(memberId);
         });
 
-        //TODO 없이 해보고 작동하면 지우기
+
 //        try {
 //            emitter.send(SseEmitter.event()
 //                    .id(memberId + "_" + System.currentTimeMillis()) // 이벤트 ID

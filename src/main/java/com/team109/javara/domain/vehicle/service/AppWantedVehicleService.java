@@ -19,7 +19,6 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 
 public class AppWantedVehicleService {
-    //TODO: 임무에 memberId 등록해야함!!!!!!!!!
 
     private final WantedVehicleRepository wantedVehicleRepository;
     private final TaskService taskService;

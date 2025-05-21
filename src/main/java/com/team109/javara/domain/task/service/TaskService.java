@@ -43,7 +43,7 @@ public class TaskService {
     }
 
 
-    //TODO: 스줄러로 수배차량 찾아서??? 하는거 5월19일
+
     @Async //비동기로 실행
     public void searchNearPolice(){
         // 수배차량중 wanted인것

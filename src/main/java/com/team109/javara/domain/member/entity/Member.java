@@ -158,7 +158,7 @@ public class Member implements UserDetails {
     public void setEdgeDeviceId(String newEdgeDeviceId) {
         this.edgeDeviceId = newEdgeDeviceId;
     }
-    public void setAdmin(Role role){this.role = role;} //TODO 지워야함
+    public void setAdmin(Role role){this.role = role;}
     public void reducePenalty(Member member){
         member.setPenaltyPoints(member.getPenaltyPoints() - 0.1);
     }
