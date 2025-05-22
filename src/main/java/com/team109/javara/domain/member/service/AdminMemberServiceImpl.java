@@ -39,8 +39,8 @@ public class AdminMemberServiceImpl implements AdminMemberService {
                 .username(requestDto.getUsername())
                 .password(passwordEncoder.encode(requestDto.getPassword()))
                 .name(requestDto.getName())
-                .gender(Gender.valueOf(requestDto.getGender()))
-                .role(Role.valueOf(requestDto.getRole()))
+                .gender(requestDto.getGender())
+                .role(requestDto.getRole())
                 .penaltyPoints(requestDto.getPenaltyPoints())
                 .policeId(requestDto.getPoliceId())
                 .edgeDeviceId(requestDto.getEdgeDeviceId())
@@ -74,7 +74,7 @@ public class AdminMemberServiceImpl implements AdminMemberService {
 
         member.changePassword(passwordEncoder.encode(requestDto.getPassword()));
         member.setMemberStatus(member.getMemberStatus()); // 필요하면 수정
-        member.changeRole(Role.valueOf(requestDto.getRole()));
+        member.changeRole(requestDto.getRole());
         member.setEdgeDeviceId(requestDto.getEdgeDeviceId());
         member.setPenaltyPoints(requestDto.getPenaltyPoints());
         // 기타 필요 필드 추가 수정
