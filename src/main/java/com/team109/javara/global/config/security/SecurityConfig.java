@@ -45,7 +45,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(authorize -> authorize
                         //swagger
                         .requestMatchers("/v3/api-docs","/v3/api-docs/**", "/v3/api-docs.yaml", "/swagger-ui/**", "/swagger-ui.html", "/swagger-resources", "/swagger-resources/**", "/configuration/ui", "/configuration/security", "/webjars/**").permitAll()
-
+                        .requestMatchers("/web/**").permitAll()
                         //login 관련
                         .requestMatchers("/api/auth/login", "/api/auth/signup").permitAll()
 
