@@ -43,8 +43,10 @@ public class PoliceFindService {
         WantedVehicleLocation latestLocation = wantedVehicleLocationRepository
                 .findTopByWantedVehicle_WantedVehicleIdOrderBySightedAtDesc(wantedVehicleId)
                 // ex: 예외 처리(해당 wantedVehicleId로 된 위치정보가 없을 때.
-                .orElseThrow(() -> new GlobalException(ErrorCode.LOCATION_NOT_FOUND));
-
+                .orElse(null);
+        if(latestLocation == null) {
+            return null;
+        }
         // 3. 해당 수배차량의 위치를 중심 좌표로 설정 (centerLat - 위도, centerLng - 경도)
         // BigDecimal 타입을 double 타입으로 바꿈 (계산을 위해)
         double centerLat = latestLocation.getLatitude().doubleValue();
@@ -57,7 +59,7 @@ public class PoliceFindService {
         }
 
         // 5. 탐색 반경 단계 (.1km → .5km → 1km → 5km → 10km) , TODO: 조정 가능.
-        double[] searchRadii = {0.1, 0.5, 1, 5, 10};
+        double[] searchRadii = {0.1, 0.5, 1, 5, 10, 100};
 
         //6. 탐색 로직 (for 문으로 searchRadii를 늘리면서 조회)
         for (double radius : searchRadii) {
@@ -106,9 +108,12 @@ public class PoliceFindService {
         // 수배차량의 마지막 위치
         WantedVehicleLocation lastLocation = wantedVehicleLocationRepository
                 .findTopByWantedVehicle_WantedVehicleNumberOrderBySightedAtDesc(wantedVehicleNumber)
-                .orElseThrow(() -> new GlobalException(ErrorCode.LOCATION_NOT_FOUND));
+                .orElse(null);
+        if(lastLocation == null) {
+            return null;
+        }
 
-
+        log.info("{}",lastLocation.getSightedAt());
         double centerLat = lastLocation.getLatitude().doubleValue();
         double centerLng = lastLocation.getLongitude().doubleValue();
 
@@ -116,7 +121,7 @@ public class PoliceFindService {
         Set<Long> rejectedIds = new HashSet<>();
 
         // 탐색 반경 단계 (.1km → .5km → 1km → 5km → 10km)
-        double[] searchRadii = {0.1, 0.5, 1, 5, 10};
+        double[] searchRadii = {0.1, 0.5, 1, 5, 10,100};
 
         // 탐색 로직 (for 문으로 searchRadii를 늘리면서 조회)
         for (double radius : searchRadii) {

@@ -31,7 +31,7 @@ public class AsyncDecisionService {
     public void findAnotherPolice(Long taskId, Long WantedVehicleId) {
         Task task = taskRepository.findById(taskId).orElseThrow(() -> new GlobalException(ErrorCode.TASK_NOT_FOUND));
 
-
+        log.info("다음경찰찾기 시작");
         Member nextPolice = policeFindService.findNextAvailablePolice(task);
 
         // 기존 task로 찾으려면 안되는 이유가 manytoone lazy라서 초기화가 안됨

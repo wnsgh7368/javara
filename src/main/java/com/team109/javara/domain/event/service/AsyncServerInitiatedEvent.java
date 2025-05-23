@@ -44,10 +44,12 @@ public class AsyncServerInitiatedEvent {
             }
 
         }else {
-            log.warn("task [{}]가 [active] 아닙니다", task.getTaskId());
+
             task.setTaskStatus(TaskStatus.ACTIVE);
             task.setAssignedMember(null);
+
             taskRepository.save(task);
+            log.warn("task [{}]가 [active] 아닙니다, 다시 바꿈 [{}]", task.getTaskId(), task.getTaskStatus());
         }
     }
 }

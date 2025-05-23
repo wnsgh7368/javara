@@ -7,7 +7,13 @@ import com.team109.javara.domain.location.entity.WantedVehicleLocation;
 import com.team109.javara.domain.location.repository.WantedVehicleLocationRepository;
 import com.team109.javara.domain.location.service.PoliceFindService;
 import com.team109.javara.domain.member.entity.Member;
+import com.team109.javara.domain.task.entity.Task;
+import com.team109.javara.domain.task.entity.enums.TaskStatus;
+import com.team109.javara.domain.task.repository.TaskRepository;
 import com.team109.javara.domain.vehicle.component.WantedSet;
+import com.team109.javara.domain.vehicle.entity.WantedVehicle;
+import com.team109.javara.domain.vehicle.entity.enums.WantedVehicleStatus;
+import com.team109.javara.domain.vehicle.repository.WantedVehicleRepository;
 import com.team109.javara.global.common.exception.ErrorCode;
 import com.team109.javara.global.common.exception.GlobalException;
 import lombok.RequiredArgsConstructor;
@@ -52,6 +58,9 @@ public class ServerInitiatedTaskAssignmentScheduler {
         }else {
             log.info("서버주도임무부여 스케줄러 수배차량 개수 {}", wantedSet.size());
         }
+
+
+
 
 
 

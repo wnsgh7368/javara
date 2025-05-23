@@ -45,7 +45,12 @@ public class SecurityConfig {
                 .authorizeHttpRequests(authorize -> authorize
                         //swagger
                         .requestMatchers("/v3/api-docs","/v3/api-docs/**", "/v3/api-docs.yaml", "/swagger-ui/**", "/swagger-ui.html", "/swagger-resources", "/swagger-resources/**", "/configuration/ui", "/configuration/security", "/webjars/**").permitAll()
-                        .requestMatchers("/web/**").permitAll()
+
+                        //react
+                        .requestMatchers("/", "/index.html", "/favicon.ico", "/manifest.json", "/static/**", "/css/**", "/js/**", "/images/**").permitAll()
+                        .requestMatchers("/**").permitAll()
+
+
                         //login 관련
                         .requestMatchers("/api/auth/login", "/api/auth/signup").permitAll()
 
@@ -54,13 +59,13 @@ public class SecurityConfig {
 
                         //test
                         .requestMatchers("/test/**").permitAll()
-                        .requestMatchers("/api/edge-devices/**").permitAll()
+                        .requestMatchers("/api/edge-devices/**", "/topic/**", "/app/**", "/user/**", "/queue/**").permitAll()
                         .requestMatchers("/api/edge-devices/verification").permitAll()
                         .requestMatchers("/images/**").permitAll()
 
                         //어드민만 들어갈 수 있음
                         .requestMatchers("/admin/**").hasAuthority(Role.ADMIN.getRoleName())
-                        .anyRequest().authenticated()
+                        //.anyRequest().authenticated()
                 )
 
                 //JWT 필터

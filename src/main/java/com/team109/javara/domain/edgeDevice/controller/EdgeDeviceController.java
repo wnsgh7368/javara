@@ -83,7 +83,7 @@ public class EdgeDeviceController {
             member.reducePenalty(member);
             memberRepository.save(member);
 
-            wantedSet.add(wantedVehicleNumber); // 서버 주도 임무 부여를 위해 수배차량 넣기
+            wantedSet.add(wantedVehicleNumber); // 서버 주도 임무 할당 위해 수배차량 넣기
         }
 
         return BaseResponse.success("수배차량입니다", responseDto);
