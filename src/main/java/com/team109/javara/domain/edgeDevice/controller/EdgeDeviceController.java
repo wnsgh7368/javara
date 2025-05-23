@@ -78,6 +78,8 @@ public class EdgeDeviceController {
             }catch (Exception e){
                 return BaseResponse.fail("Task 상태가 ACTIVE 일떄만 가능합니다.", HttpStatus.BAD_REQUEST);
             }
+        }else if(member.getRole() == Role.POLICE && (member.getMemberStatus() == MemberStatus.TRACKING || member.getMemberStatus() == MemberStatus.NOT_AVAILABLE)){
+            wantedSet.add(wantedVehicleNumber);
         }
         if(member.getRole()==Role.USER){
             member.reducePenalty(member);
