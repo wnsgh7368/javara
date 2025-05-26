@@ -27,7 +27,7 @@ public class EventListener {
     }
 
     @Async
-    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    @org.springframework.context.event.EventListener
     public void handleEdgeDeviceEvent(EdgeDeviceEvent event) {
         asyncFirstTaskDecision.initiateFirstTaskDecision(event.getEdgeDeviceId(), event.getWantedVehicleNumber()); // 여기서 비동기 처리
     }

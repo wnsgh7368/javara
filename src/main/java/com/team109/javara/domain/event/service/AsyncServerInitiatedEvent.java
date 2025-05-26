@@ -28,7 +28,7 @@ public class AsyncServerInitiatedEvent {
     public void serverInitiatedTaskAssignment(Long memberId, String wantedVehicleNumber) {
         log.info("[Async] 서버 주도 임무 부여 시작 [{}] [{}]", memberId, wantedVehicleNumber);
         Task task = taskRepository.findByWantedVehicle_WantedVehicleNumber(wantedVehicleNumber).orElseThrow(() -> new GlobalException(ErrorCode.TASK_NOT_FOUND));
-        if (task.getTaskStatus() == TaskStatus.ACTIVE) {
+        if (task.getTaskStatus() == TaskStatus.ACTIVE || task.getTaskStatus() == TaskStatus.FAILED) {
             Member firstPoliceToAssign = memberRepository.findById(memberId).orElseThrow(()-> new GlobalException(ErrorCode.MEMBER_NOT_FOUND, "엣지디바이스에 연결된 사용자를 못 찾았어요."));
 
             task.setTaskStatus(TaskStatus.ASSIGNED);

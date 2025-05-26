@@ -29,7 +29,7 @@ public class AsyncFirstTaskDecision {
     public void initiateFirstTaskDecision(String firstRespondingDeviceId, String wantedVehicleNumber) {
         log.info("[Async] initiateFirstTaskDecision 시작 [{}] [{}]", firstRespondingDeviceId, wantedVehicleNumber);
         Task task = taskRepository.findByWantedVehicle_WantedVehicleNumber(wantedVehicleNumber).orElseThrow(() -> new GlobalException(ErrorCode.TASK_NOT_FOUND));
-        if (task.getTaskStatus() == TaskStatus.ACTIVE) {
+        if (task.getTaskStatus() == TaskStatus.ACTIVE || task.getTaskStatus() == TaskStatus.ASSIGNED) {
             Member firstPoliceToAssign = memberRepository.findByEdgeDeviceId(firstRespondingDeviceId).orElseThrow(()-> new GlobalException(ErrorCode.MEMBER_NOT_FOUND, "엣지디바이스에 연결된 사용자를 못 찾았어요."));
 
             task.setTaskStatus(TaskStatus.ASSIGNED);
