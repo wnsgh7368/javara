@@ -16,7 +16,7 @@ import java.util.concurrent.ConcurrentHashMap;
 @RequiredArgsConstructor
 public class SseEmitterService {
 
-    private static final Long TIMEOUT = 300L * 60 * 1000;
+    private static final Long TIMEOUT = 5L * 60 * 1000; // 5분동안 없으면 끝
     private final SseConnections sseConnections;
 
     //  Map으로 policeId별 sseemitter 설정
