@@ -52,17 +52,6 @@ public class SseEmitterService {
         });
 
 
-//        try {
-//            emitter.send(SseEmitter.event()
-//                    .id(memberId + "_" + System.currentTimeMillis()) // 이벤트 ID
-//                    .name("connect") // 이벤트 이름 (클라이언트에서 구분용)
-//                    .data("SSE connection established for police: " + memberId)
-//                    .reconnectTime(10000)); // 재연결 시도 간격 (ms)
-//        } catch (IOException e) {
-//            log.error("Failed to send initial connect event for policeId: {}", memberId, e);
-//            emitter.completeWithError(e); // 에러 발생 시 즉시 완료 처리
-//        }
-
         return emitter;
     }
 
