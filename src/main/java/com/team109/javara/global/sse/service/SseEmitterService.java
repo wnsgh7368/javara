@@ -32,6 +32,7 @@ public class SseEmitterService {
             log.info("SSE 타임아웃: member [{}]", memberId);
             this.emitters.remove(memberId);
             sseConnections.remove(memberId);
+            emitter.complete();
         });
 
         // 완료 emitters 맵에서 제거
@@ -39,6 +40,7 @@ public class SseEmitterService {
             log.info("SSE 완료: member [{}]", memberId);
             this.emitters.remove(memberId);
             sseConnections.remove(memberId);
+            emitter.complete();
         });
 
         // 에러 emitters 맵에서 제거
@@ -46,6 +48,7 @@ public class SseEmitterService {
             log.error("SSE 에러: member [{}]", memberId, e);
             this.emitters.remove(memberId);
             sseConnections.remove(memberId);
+            emitter.completeWithError(e);
         });
 
 
